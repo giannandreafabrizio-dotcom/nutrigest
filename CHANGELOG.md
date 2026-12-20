@@ -10,9 +10,11 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20 DICEMBRE 2026 — AI FERMA CON "ERRORE API 404": IL MODELLO ERA RITIRATO, E VIVE NEL PROXY,
-NON IN index.html. Nessuna modifica al codice del repo (baseline `df69619`): il rimedio e' un
-deploy su Supabase del 13 dic. Questa voce registra la causa e la lezione.
+20 DICEMBRE 2026 — AI FERMA CON "ERRORE API 404" (MODELLO RITIRATO) E POI ANALISI FX MUTA /
+IMPORT INBODY CON "UNEXPECTED END OF JSON": DUE CAUSE, ENTRAMBE NEL PROXY, NON IN index.html.
+Nessuna modifica al codice del repo (baseline `df69619`): i rimedi sono due deploy di `ai-proxy`
+su Supabase (v2 del 13 dic, v3 del 20 dic), collaudati da Fabrizio il 20 dic. Questa voce
+registra cause e lezioni.
 
 **Sintomo (13 dic).** Ogni funzione AI (import referti, ragionamento FX, gruppi clinici...) dava
 "Errore API 404" in console, con credito Anthropic positivo (2,94). Il 404 compariva sull'URL
@@ -35,13 +37,41 @@ successivi con `model='claude-sonnet-5-5'`.
 nel repo non esiste una copia** (verificato il 20 dic 2026 con grep su tutto il repo). Un deploy
 da una copia locale, se mai ne nascesse una, rimetterebbe il modello vecchio.
 
-**APERTO, non diagnosticato (non e' parte di questo rimedio).** Dopo il cambio di modello:
-(1) l'import InBody ha dato due volte "Unexpected end of JSON input" su `JSON.parse` in
-`loadInbodyPDF`, sparito riaprendo l'app; (2) l'analisi FX ("Avvia analisi") non mostra nulla e
-in `ai_usage` le 3 chiamate `fx` col modello nuovo hanno `output_tokens = 2000`, cioe' il tetto
-di `max_tokens` di `avviaFX`. Ipotesi, NON verificata: `aiCall` e i punti che leggono
-`data.content?.[0]?.text` ricevono un primo blocco senza testo o una risposta troncata. Serve la
-risposta grezza (`stop_reason` e tipi dei blocchi `content`) prima di toccare qualsiasi cosa.
+**SECONDO PROBLEMA (stessa giornata, dopo il cambio di modello): ragionamento acceso di default.**
+Sintomo: "Avvia analisi" (FX) non mostrava nulla; l'import InBody dava a volte "Unexpected end
+of JSON input" su `JSON.parse` in `loadInbodyPDF` (spariva riaprendo l'app). In `ai_usage` le
+chiamate `fx` avevano `output_tokens = 2000`, cioe' il tetto di `max_tokens` di `avviaFX`.
+Diagnosi con la risposta grezza (console: `_ultimo.stop_reason` e tipi dei blocchi `content`):
+`max_tokens | thinking:0` = UN SOLO blocco, di tipo `thinking`, senza testo, e risposta fermata
+al tetto. **Claude Sonnet 5.5 ha il ragionamento ACCESO di default** (Sonnet 4.5 no): i token del
+ragionamento consumano `max_tokens`, il testo non arriva, e il client che legge
+`data.content?.[0]?.text` trova il blocco di pensiero e ottiene stringa vuota (FX muta;
+`JSON.parse('')` = proprio "Unexpected end of JSON input"). Vale per TUTTI i 10 punti di
+`index.html` che leggono `content[0].text`. Il ragionamento era anche pagato.
+
+**Rimedio 2 — `ai-proxy` v3 (20 dic 2026).** Solo per `claude-sonnet-5-5`: (1) aggiunto
+`thinking: {type:"between_tools"}` (su questo modello `disabled` da' 400; `between_tools` e' il
+modo di spegnere il ragionamento iniziale); (2) `tool_choice` di tipo `tool`/`any` convertito in
+`auto` con riga aggiunta al system ("Rispondi usando OBBLIGATORIAMENTE lo strumento X"), perche'
+la scelta forzata da' 400 su Sonnet 5.5: lo usano le 3 chiamate `genera_piano` (righe ~24437,
+~24481, ~25714 di `index.html`), mai provate sul modello nuovo prima di questo deploy.
+**Attenzione:** quei due adattamenti sono SOLO per Sonnet 5.5. Cambiando modello nel
+`MODEL_REGISTRY` vanno rivisti (es. Opus 5.5 rifiuta `between_tools` con un 400).
+Collaudo di Fabrizio il 20 dic: Avvia analisi, import InBody e generazione di un piano OK.
+`ai_usage` dopo il deploy: `piano` 200 (8795 token out), `import-inbody` 200 (435 out),
+`fx` 200.
+
+**DA VERIFICARE (non chiuso).** Anche dopo la v3 la chiamata `fx` ha `output_tokens = 2000`, cioe'
+arriva ancora al tetto di `max_tokens` di `avviaFX` (riga ~9856): col modello vecchio succedeva
+in 6 chiamate su 13. Il testo ora compare, ma potrebbe essere TRONCATO a meta' frase. Se
+l'analisi FX finisce a meta', alzare `max_tokens` di `avviaFX` (es. 3000-3500) — e' una modifica
+a `index.html`, da fare con il protocollo completo. Non toccata oggi.
+
+**Lezione (permanente).** Cambiando MODELLO, oltre al nome vanno controllati i parametri che
+quel modello accetta/rifiuta (thinking, tool_choice forzato, prefill, sampling): leggere la
+migration guide Anthropic del modello PRIMA del deploy e fare un giro di prove su FX, import
+referti e generazione piano. Diagnosi rapida di "risposta vuota": guardare `stop_reason` e i tipi
+dei blocchi di `content`, non solo il testo.
 
 12 AGOSTO 2026 — P157 CHIUSA **E COLLAUDATA** LO STESSO GIORNO: IL DISPOSITIVO RIMASTO
 INDIETRO NON RISCRIVE PIU' IL SERVER. E DAL COLLAUDO E' NATA P158. Baseline `2b8b556`,
