@@ -454,7 +454,7 @@ Commit attuale:  85fc8cd — P66 Fase 0+1 (8 lug 2026): client AI unificato
                  unificata, barra giorni a tab, popup categoria/alimento
                  ridisegnato)
 Cartella locale: C:\Users\giann\Desktop\nutrigest
-Modello AI:      claude-sonnet-4-5 | max_tokens piano: dinamico 2200/gg+2000 (cap 16000) | FX (ex-F1+F3):2000
+Modello AI:      claude-sonnet-5-5 (dal 13 dic 2026, ai-proxy v2; prima claude-sonnet-4-5, ritirato -> 404) | max_tokens piano: dinamico 2200/gg+2000 (cap 16000) | FX (ex-F1+F3):2000
                  (dal proxy P66 il modello è deciso lato server nel
                  MODEL_REGISTRY di ai-proxy/index.ts — cambio modello senza
                  deploy del client)
@@ -660,6 +660,8 @@ ATTENZIONE CODICE:
 
 AGGIORNAMENTO MODELLO AI — regole:
   Formato stringa: claude-sonnet-X-YYYYMMDD (es. claude-sonnet-4-5)
+  ATTENZIONE: il modello si cambia SOLO nel MODEL_REGISTRY di ai-proxy (Supabase, nessuna copia nel
+  repo), mai in index.html. Se l'AI da' 404 con credito positivo: modello ritirato (vedi CHANGELOG 20 dic 2026).
   Testare su UN paziente prima di aggiornare in produzione
   Verificare ottimizzazione per ragionamento clinico (FX, ex-F1 scheda + ex-F3 flag)
   Costi: vedi sezione COSTI E PROIEZIONI ECONOMICHE

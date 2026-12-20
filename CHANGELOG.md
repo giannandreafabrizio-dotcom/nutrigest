@@ -10,6 +10,39 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+20 DICEMBRE 2026 — AI FERMA CON "ERRORE API 404": IL MODELLO ERA RITIRATO, E VIVE NEL PROXY,
+NON IN index.html. Nessuna modifica al codice del repo (baseline `df69619`): il rimedio e' un
+deploy su Supabase del 13 dic. Questa voce registra la causa e la lezione.
+
+**Sintomo (13 dic).** Ogni funzione AI (import referti, ragionamento FX, gruppi clinici...) dava
+"Errore API 404" in console, con credito Anthropic positivo (2,94). Il 404 compariva sull'URL
+`.../functions/v1/ai-proxy`, il che faceva pensare a una funzione sparita: non lo era.
+
+**Causa.** Il modello NON si sceglie in `index.html`: il campo `model` mandato dal client viene
+ignorato di proposito (controllo costi, P66). Lo decide solo il `MODEL_REGISTRY` dentro la Edge
+Function `ai-proxy` su Supabase, che aveva `default: "claude-sonnet-4-5"`. Quel nome non esisteva
+piu' lato Anthropic; il proxy ha girato al browser il 404 di Anthropic tale e quale (header
+`x-proxy-upstream: 1`, quindi `aiCall` lo tratta come errore API vero e non ritenta).
+
+**Rimedio.** `ai-proxy` v2 (13 dic 2026): `default: "claude-sonnet-5-5"`, `verify_jwt` invariato,
+resto del file identico. Collaudo: ~30 referti InBody importati subito dopo con status 200.
+La tabella `ai_usage` e' la prova: i 404 sono tutti con `model='claude-sonnet-4-5'`, i 200
+successivi con `model='claude-sonnet-5-5'`.
+
+**Lezione (permanente).** Quando l'AI da' 404 con credito positivo, guardare SUBITO il
+`MODEL_REGISTRY` di `ai-proxy` e la colonna `status` di `ai_usage` — non cercare `claude-` in
+`index.html`: li' non c'e' niente da cambiare. **Il codice di `ai-proxy` vive SOLO su Supabase:
+nel repo non esiste una copia** (verificato il 20 dic 2026 con grep su tutto il repo). Un deploy
+da una copia locale, se mai ne nascesse una, rimetterebbe il modello vecchio.
+
+**APERTO, non diagnosticato (non e' parte di questo rimedio).** Dopo il cambio di modello:
+(1) l'import InBody ha dato due volte "Unexpected end of JSON input" su `JSON.parse` in
+`loadInbodyPDF`, sparito riaprendo l'app; (2) l'analisi FX ("Avvia analisi") non mostra nulla e
+in `ai_usage` le 3 chiamate `fx` col modello nuovo hanno `output_tokens = 2000`, cioe' il tetto
+di `max_tokens` di `avviaFX`. Ipotesi, NON verificata: `aiCall` e i punti che leggono
+`data.content?.[0]?.text` ricevono un primo blocco senza testo o una risposta troncata. Serve la
+risposta grezza (`stop_reason` e tipi dei blocchi `content`) prima di toccare qualsiasi cosa.
+
 12 AGOSTO 2026 — P157 CHIUSA **E COLLAUDATA** LO STESSO GIORNO: IL DISPOSITIVO RIMASTO
 INDIETRO NON RISCRIVE PIU' IL SERVER. E DAL COLLAUDO E' NATA P158. Baseline `2b8b556`,
 pubblicata come `095b6ed`. Suite 738 -> **761 verdi**, INDEX.md rigenerato, `node --check` OK.
