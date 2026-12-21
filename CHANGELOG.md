@@ -12,7 +12,7 @@ STORICO SESSIONI E COMMIT
 
 21 DICEMBRE 2026 (pomeriggio) — P113: UN SOLO RINNOVO DEL PASS, NESSUNA SCRITTURA COL PASS
 SCADUTO, UN PIANO RIFIUTATO DAL SERVER NON SPARISCE PIU', SENZA RETE NON SI PERDE IL «RESTA
-CONNESSO». Baseline `4aef656`. Collaudo su Safari da fare.
+CONNESSO». Baseline `4aef656`, pubblicata in `57f5375`, collaudata su Safari/Mac lo stesso giorno.
 
 **Da dove nasce.** Domanda di Fabrizio: «se resto collegato 6 ore cosa succede?». Il pass dura ~1 ora,
 il timer lo controlla ogni 30 minuti: fra un controllo e l'altro (o dopo una pausa del Mac) puo'
@@ -49,6 +49,15 @@ in `SENZA_CONTROLLO_MOTIVATO` col motivo; controprova fatta togliendo un control
 Suite 797/797, `node --check`, INDEX.md rigenerato.
 Prima di iniziare la suite esistente era 783/783 (il rosso del 20 dic su `RIALLINEA` non si
 riproduce: causa non indagata, probabilmente legata alla data).
+**Collaudo (Safari/Mac, 21 dic, sera).** Piano di un paziente salvato col Wi-Fi spento: compare il
+messaggio nuovo («resta su questo dispositivo»). Riacceso il Wi-Fi e premuto «Sincronizza»: sul
+server il piano ha `timestamp` 17:50:04 (il salvataggio offline) e `updated_at` 17:50:49 (dopo la
+sincronizzazione), un solo piano per il paziente. Verificato in sola lettura. Il caso «senza rete
+all'avvio» non e' riproducibile a comando (serve un pass gia' scaduto): resta coperto dai test.
+**Non chiarito, da indagare a parte:** la sincronizzazione delle 17:38 ha riscritto 16 pazienti non
+modificati (come le 57 schede delle 13:03). La guardia P157 impedisce di sovrascrivere versioni piu'
+recenti del server e tre schede controllate sono integre, ma la causa non e' nota. In quel momento in
+Safari erano aperte due schede di NutriGest.
 **Non fatto, di proposito:** i quattro punti di rinnovo restano funzioni distinte (con buffer diversi,
 60 s per l'AI e 120 s altrove): il rischio era la gara sul buono, e quella e' chiusa nel punto unico
 in cui tutti confluiscono. Unificarli anche nella forma e' pulizia, non sicurezza.
