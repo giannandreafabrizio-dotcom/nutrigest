@@ -10,6 +10,29 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+21 DICEMBRE 2026 (notte) — P158 TAPPA 1: NESSUNA SCELTA DEL DIALOGO CONFLITTI PERDE PIU' UNA VERSIONE.
+Baseline `f956783`.
+
+**Il difetto (scheda P158, aperto il 12 ago).** «Ricarica dal cloud» buttava la versione locale, «Sovrascrivi»
+quella remota, «Esporta» salvava solo la propria: la versione dell'altro dispositivo non aveva mai una copia.
+**Rimedio.** Le tre scelte passano da `_p158Esegui`, che prima legge le versioni remote e conserva una copia con
+entrambe (IndexedDB `ng_conflitti_copie`, ultime 20, scaricabili da Impostazioni → Supabase). Senza rete la
+scelta non si esegue e la modifica resta da inviare. Il pulsante centrale scarica entrambe le versioni.
+**Il file non reimportabile, risolto nel verso sicuro.** La scheda proponeva di scriverlo nel formato di
+`importa()`; ma `importa()` sostituisce TUTTO il db col contenuto del file, quindi un file con due schede
+reimportato avrebbe cancellato tutti gli altri pazienti. Il file si dichiara copia di consultazione e
+`importa()` lo rifiuta. *Una soluzione scritta in una scheda è un'ipotesi: va verificata contro chi la userà.*
+**Verifica.** `s2-conflitto-copia-sicurezza` (7 prove: le tre scelte, senza rete, limite 20, importa, guardia
+sul dialogo); sul codice vecchio 7 rosse. Suite 813, 812 verdi (resta `RIALLINEA`). Dialogo visto in Chrome.
+**Tappa 2 (unione degli elenchi che crescono): decisione di Fabrizio, si fa in NutriGest 2.0.**
+**Collaudo della correzione degli orari (`f956783`):** sui registri del server, dopo la modifica di una scheda
+di prova, la sincronizzazione successiva non l'ha riscaricata. Nello stesso giro però la scheda è stata
+riscaricata UNA volta subito dopo l'invio: la lista leggera era stata letta prima del push e il suo orario
+era quello vecchio. Innocuo (una richiesta), non corretto. La prova quindi non distingue del tutto il codice
+nuovo dal vecchio: la correzione è coperta dalle prove automatiche.
+**Privacy.** Tolti dal CHANGELOG e dalla Roadmap i nomi dei 5 pazienti scritti nella voce di P160: restano
+nella storia dei commit `f956783` (non si riscrive la storia: niente push forzati).
+
 21 DICEMBRE 2026 (sera) — P160: LA DASHBOARD RIGIRAVA LO STORICO INBODY. Baseline `80b6b1d`.
 
 **Da dove nasce.** Il collaudo di P113 lasciava un punto «non chiarito»: schede riscritte senza che
@@ -34,8 +57,9 @@ riscrive il dato di tutti gli altri. Per questo la guardia è meccanica e non af
 **Pubblicata e collaudata** (`70146ae`). Dopo il ricaricamento, due sincronizzazioni hanno riscritto zero
 righe. La riscrittura delle 19:16 veniva ancora dalla pagina vecchia.
 **Tappa 2 (sola lettura).** Sui 56 salvataggi dei macro dal 30 luglio: 34 con un solo InBody, 17 giusti,
-**5 fatti col referto più vecchio**: Buono R., Lamacchia F., Pietracito A., Scandiffio M.C., Terzoli R.
-Scarti piccoli (proteine ≤2,3 g, MB ±28 kcal), tranne Lamacchia, ~80 kcal/die in più. Il contesto dato
+**5 fatti col referto più vecchio** (nomi tolti dal repo: l'elenco l'ha avuto Fabrizio in chat).
+Scarti piccoli (proteine ≤2,3 g, MB ±28 kcal); il caso peggiore ~+45 kcal/die sul TDEE (stimato prima ~80:
+corretto perché il NEAT è una frazione dell'MB, non dipende dal peso; solo l'EAT scala col peso). Il contesto dato
 all'AI non è salvato e non si può verificare. Dettagli e limiti nella scheda P160.
 **Trovato di passaggio:** la baseline dopo un push è `…Z` mentre il server risponde `…+00:00`, quindi la
 sincronizzazione successiva riscarica ogni scheda appena inviata. **Risolto la sera stessa:** helper

@@ -1213,6 +1213,7 @@ main{flex:1;overflow-y:auto;}
       <div>Ultima sincronizzazione: <span id="ss-ts" style="font-weight:600"></span></div>
       <div>Pazienti in DB: <span id="ss-rec" style="font-weight:600;color:var(--teal)"></span></div>
       <div>Memoria del dispositivo: <span id="ss-mem" style="font-weight:600"></span></div>
+      <div>Copie di sicurezza dei conflitti: <span id="ss-conflitti" style="font-weight:600"></span> <button class="btn btn-g btn-sm" id="ss-conflitti-btn" style="display:none;margin-left:.3rem" onclick="_p158ScaricaArchivio()">💾 Scarica</button></div>
       <div style="margin-top:.4rem;display:flex;gap:.4rem;flex-wrap:wrap">
         <button class="btn btn-g btn-sm" onclick="syncNow()">↺ Sincronizza ora</button>
         <button class="btn btn-g btn-sm" onclick="testConnSupabase()">🔌 Testa connessione</button>
@@ -4188,6 +4189,7 @@ async function _ngSvuotaCoda(){
 }
 // Contatore in Impostazioni → Supabase (P71-G1).
 async function _ngAggiornaMem(){
+  try{ _p158AggiornaRiga(); }catch(e){}
   const el=document.getElementById('ss-mem'); if(!el) return;
   const st=window._ngStorage;
   let car=st.byte; if(!car){ try{ car=JSON.stringify(db).length; }catch(e){ car=0; } }
@@ -5621,20 +5623,127 @@ function _p69DialogoConflitti(conflitti){
     +'<h3 style="margin:0 0 .4rem">⚠ Conflitto multi-dispositivo</h3>'
     +'<div style="font-size:.78rem;color:var(--text2);margin-bottom:.7rem">Questi record risultano modificati anche su un altro dispositivo. Scegli come procedere — la scelta vale per tutti i record elencati.</div>'
     +'<div style="max-height:300px;overflow:auto;margin-bottom:.3rem">'+lista+'</div>'
+    +'<div style="font-size:.72rem;color:var(--text3);margin-bottom:.5rem">Qualunque scelta tu faccia, prima l\'app mette da parte <b>entrambe</b> le versioni (la tua e quella dell\'altro dispositivo): le ritrovi in Impostazioni → Supabase → «Copie di sicurezza dei conflitti».</div>'
     +'</div>';
   const box=modal.querySelector('.modal');
   const mf=document.createElement('div'); mf.className='mf'; mf.style.flexDirection='column'; mf.style.gap='.4rem';
   mf.innerHTML=''
     +'<button class="btn btn-g" style="width:100%;text-align:left;padding:.6rem .8rem" id="p69-btn-reload">☁ Ricarica dal cloud <span style="color:var(--text3);font-size:.7rem">(scarta le mie modifiche a questi record)</span></button>'
-    +'<button class="btn btn-g" style="width:100%;text-align:left;padding:.6rem .8rem" id="p69-btn-export">💾 Esporta le mie copie, poi ricarica dal cloud</button>'
+    +'<button class="btn btn-g" style="width:100%;text-align:left;padding:.6rem .8rem" id="p69-btn-export">💾 Scarica entrambe le versioni su file, poi ricarica dal cloud</button>'
     +'<button class="btn btn-r" style="width:100%;text-align:left;padding:.6rem .8rem" id="p69-btn-force">⬆ Sovrascrivi — le mie versioni vincono <span style="opacity:.85;font-size:.7rem">(consapevole)</span></button>';
   box.appendChild(mf);
   document.body.appendChild(modal);
   const ids = conflitti.map(function(c){ return c.id; });
   function chiudi(){ modal.remove(); }
-  document.getElementById('p69-btn-reload').onclick=function(){ chiudi(); _p69RisolviRicarica(ids); };
-  document.getElementById('p69-btn-export').onclick=function(){ chiudi(); _p69EsportaLocali(ids); _p69RisolviRicarica(ids); };
-  document.getElementById('p69-btn-force').onclick=function(){ chiudi(); _p69RisolviSovrascrivi(ids); };
+  document.getElementById('p69-btn-reload').onclick=function(){ chiudi(); _p158Esegui(ids,'ricarica'); };
+  document.getElementById('p69-btn-export').onclick=function(){ chiudi(); _p158Esegui(ids,'esporta'); };
+  document.getElementById('p69-btn-force').onclick=function(){ chiudi(); _p158Esegui(ids,'sovrascrivi'); };
+}
+
+// ── P158 tappa 1 (21 dic 2026) — LA RETE DI SICUREZZA DEL CONFLITTO ──────────
+// Prima: «Ricarica» buttava la versione locale, «Sovrascrivi» quella remota, ed
+// «Esporta» salvava SOLO la propria. Qualunque scelta, una versione spariva, e
+// quella dell'altro dispositivo non aveva mai una copia.
+// Ora, PRIMA di eseguire una qualunque delle tre scelte, si scaricano le
+// versioni remote dei record in conflitto e si mette da parte una copia con
+// ENTRAMBE, dentro l'app (IndexedDB, ripiego localStorage; ultime 20).
+// Se la versione remota non si riesce a leggere (rete, sessione) NON si esegue
+// la scelta: meglio un conflitto rimandato che una versione persa — il
+// dialogo si ripresenta alla prossima sincronizzazione.
+// Il file scaricato è una COPIA DI CONSULTAZIONE e lo dichiara: `importa()`
+// sostituisce TUTTI i dati con quelli del file, quindi un file con due sole
+// schede, reimportato, cancellerebbe tutti gli altri pazienti. Per questo
+// `importa()` lo riconosce e lo rifiuta con un messaggio chiaro.
+const _P158_COPIE_KEY='ng_conflitti_copie', _P158_MAX_COPIE=20;
+const _P158_AVVISO='Copia di consultazione di un conflitto fra dispositivi. NON si reimporta con «Importa» (sostituirebbe tutti i dati): serve per confrontare le due versioni e ricopiare a mano ciò che manca.';
+async function _p158LeggiArchivio(){
+  try{
+    if(_ngIdb){ const v=await _ngIdbGet(_P158_COPIE_KEY); return Array.isArray(v)?v:[]; }
+  }catch(e){ console.error('[P158] lettura archivio IndexedDB', e); }
+  try{ const v=JSON.parse(localStorage.getItem(_P158_COPIE_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; }
+}
+async function _p158ScriviArchivio(arr){
+  if(_ngIdb){
+    try{ await _ngIdbPut(_P158_COPIE_KEY, arr); return true; }catch(e){ console.error('[P158] scrittura archivio IndexedDB', e); }
+  }
+  try{ localStorage.setItem(_P158_COPIE_KEY, JSON.stringify(arr)); return true; }catch(e){ console.error('[P158] scrittura archivio localStorage', e); return false; }
+}
+// Costruisce e conserva la copia con entrambe le versioni. Non lancia mai.
+// Esito: {ok:true, copia, salvataIn:'app'|'solo-file'} oppure {ok:false, motivo}.
+async function _p158CopiaSicurezza(ids, scelta){
+  let rows;
+  try{
+    await assicuraTokenValido();
+    const rr = await fetch(SUPA_URL+'/rest/v1/pazienti?select=id,data,updated_at&id=in.('+_p69InList(ids)+')',{method:'GET',headers:supaHeaders()});
+    if(!rr.ok) throw new Error('status '+rr.status);
+    rows = await rr.json();
+    if(!Array.isArray(rows)) throw new Error('risposta non valida');
+  }catch(e){
+    console.error('[P158] versione remota non leggibile', e);
+    return {ok:false, motivo:'rete'};
+  }
+  const byId={}; rows.forEach(function(r){ if(r&&r.id) byId[r.id]=r; });
+  const copia={
+    tipo:'nutrigest-conflitto', versione:1, avviso:_P158_AVVISO,
+    creato:new Date().toISOString(), scelta:scelta,
+    record: ids.map(function(id){
+      const loc=(db.pazienti||[]).find(function(p){ return p && p.id===id; })||null;
+      const rem=byId[id]||null;
+      return { id:id, nome:_p69NomePaz(id),
+        locale: loc ? JSON.parse(JSON.stringify(loc)) : null,
+        remoto: rem ? (rem.data||null) : null,
+        remotoUpdatedAt: rem ? (rem.updated_at||null) : null,
+        remotoAssente: !rem };
+    })
+  };
+  const arr=await _p158LeggiArchivio();
+  arr.push(copia);
+  const salvata=await _p158ScriviArchivio(arr.slice(-_P158_MAX_COPIE));
+  try{ _p158AggiornaRiga(); }catch(e){}
+  return {ok:true, copia:copia, salvataIn: salvata ? 'app' : 'solo-file'};
+}
+function _p158ScaricaFile(oggetto, nome){
+  try{
+    const blob=new Blob([JSON.stringify(oggetto,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    return true;
+  }catch(e){ console.error('[P158] download', e); return false; }
+}
+function _p158NomeFile(){
+  const d=new Date(), z=function(n){ return String(n).padStart(2,'0'); };
+  return 'nutrigest_conflitto_'+today()+'_'+z(d.getHours())+z(d.getMinutes())+'.json';
+}
+// Le tre scelte del dialogo passano tutte da qui.
+async function _p158Esegui(ids, scelta){
+  const r=await _p158CopiaSicurezza(ids, scelta);
+  if(!r.ok){
+    notif('⚠ Non riesco a leggere la versione dell\'altro dispositivo (rete o accesso). Non ho cambiato niente: il conflitto ti verrà riproposto alla prossima sincronizzazione.',6000);
+    return 'annullato';
+  }
+  // Se la copia non è entrata nell'app (spazio), il file diventa obbligatorio.
+  if(scelta==='esporta' || r.salvataIn==='solo-file') _p158ScaricaFile(r.copia, _p158NomeFile());
+  if(r.salvataIn==='solo-file') notif('⚠ Memoria dell\'app piena: la copia di sicurezza è solo nel file scaricato. Conservalo.',6000);
+  if(scelta==='sovrascrivi') _p69RisolviSovrascrivi(ids);
+  else await _p69RisolviRicarica(ids);
+  return scelta;
+}
+async function _p158AggiornaRiga(){
+  const el=document.getElementById('ss-conflitti'); if(!el) return;
+  const arr=await _p158LeggiArchivio();
+  const btn=document.getElementById('ss-conflitti-btn');
+  if(!arr.length){ el.textContent='nessuna'; el.style.color='var(--text3)'; if(btn) btn.style.display='none'; return; }
+  const ult=arr[arr.length-1];
+  let quando=''; try{ quando=new Date(ult.creato).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){}
+  el.textContent=arr.length+' (ultima: '+quando+')'; el.style.color='var(--teal)';
+  if(btn) btn.style.display='';
+}
+async function _p158ScaricaArchivio(){
+  const arr=await _p158LeggiArchivio();
+  if(!arr.length){ notif('Nessuna copia di conflitto salvata',2500); return; }
+  _p158ScaricaFile({tipo:'nutrigest-conflitto', versione:1, avviso:_P158_AVVISO, copie:arr}, 'nutrigest_conflitti_'+today()+'.json');
 }
 
 // Ricarica dal cloud: sovrascrive le copie locali con quelle remote, riallinea
@@ -5674,11 +5783,9 @@ async function _p69RisolviRicarica(ids){
 function _p69EsportaLocali(ids){
   try{
     const copie = ids.map(function(id){ return (db.pazienti||[]).find(function(p){ return p && p.id===id; }); }).filter(Boolean);
-    const blob=new Blob([JSON.stringify(copie,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url; a.download='nutrigest_conflitto_'+today()+'.json'; a.click();
-    URL.revokeObjectURL(url);
+    // P158 — non è più chiamata dal dialogo (vedi _p158Esegui); se usata, il
+    // file dichiara di essere una copia di consultazione, non un backup.
+    _p158ScaricaFile({tipo:'nutrigest-conflitto', versione:1, avviso:_P158_AVVISO, record:copie.map(function(c){ return {id:c.id, nome:_p69NomePaz(c.id), locale:c, remoto:null}; })}, 'nutrigest_conflitto_'+today()+'.json');
   }catch(e){ console.error('[P69] export errore', e); }
 }
 
@@ -6057,7 +6164,7 @@ function initAntCard(){
   try{ localStorage.removeItem('anthropicApiKey'); localStorage.removeItem('anthropic_api_key'); }catch(e){}
 }
 function esporta(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='nutrigest_'+today()+'.json';a.click();URL.revokeObjectURL(u);}
-function importa(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);if(!d.pazienti)return alert('File non valido.');if(!confirm('Sostituire tutti i dati?'))return;db=d;['pazienti','ricette','eventi','entrate','piani'].forEach(k=>{if(!db[k])db[k]=[];});if(!db.disponibilita)db.disponibilita={};if(typeof _semaforoMigraTutti==='function')_semaforoMigraTutti(db.pazienti);/* F9 — un backup vecchio è l'altra porta d'ingresso dei colori legacy */if(typeof _inviiMigraTutti==='function')_inviiMigraTutti(db.pazienti);/* P87 T2 — e delle richiesteAnalisi pre-migrazione */if(typeof _appMigraTutti==='function')_appMigraTutti(db.pazienti);/* P140 T1 — un backup vecchio porta dentro visite e controlli in formato pre-calendario */save();renderPaz();renderRic();renderCal();renderEntrate();notif('✓ Importato!');}catch(err){alert('Errore nel file.');}};r.readAsText(file);e.target.value='';}
+function importa(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);if(d&&d.tipo==='nutrigest-conflitto')return alert('Questo è un file di CONFLITTO fra dispositivi (copia di consultazione), non un backup completo.\n\nImportarlo sostituirebbe TUTTI i tuoi dati con le sole schede in conflitto, quindi non lo importo.\nAprilo per confrontare le due versioni e ricopia a mano ciò che manca.');if(!d.pazienti)return alert('File non valido.');if(!confirm('Sostituire tutti i dati?'))return;db=d;['pazienti','ricette','eventi','entrate','piani'].forEach(k=>{if(!db[k])db[k]=[];});if(!db.disponibilita)db.disponibilita={};if(typeof _semaforoMigraTutti==='function')_semaforoMigraTutti(db.pazienti);/* F9 — un backup vecchio è l'altra porta d'ingresso dei colori legacy */if(typeof _inviiMigraTutti==='function')_inviiMigraTutti(db.pazienti);/* P87 T2 — e delle richiesteAnalisi pre-migrazione */if(typeof _appMigraTutti==='function')_appMigraTutti(db.pazienti);/* P140 T1 — un backup vecchio porta dentro visite e controlli in formato pre-calendario */save();renderPaz();renderRic();renderCal();renderEntrate();notif('✓ Importato!');}catch(err){alert('Errore nel file.');}};r.readAsText(file);e.target.value='';}
 
 // ════════════════════════════════════════════════════════════════
 // NAV

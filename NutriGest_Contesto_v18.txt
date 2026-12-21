@@ -566,6 +566,14 @@ Supabase: https://zrhmspylnlklppvhgplp.supabase.co
     Prefer: resolution=merge-duplicates. 'ricarica' (server più nuovo, nessuna
     modifica locale) chiama _pazFetchBlob in silenzio; 'conflitto' (server più
     nuovo E modifiche locali) apre _p69DialogoConflitti e lascia l'id sporco.
+    Le tre scelte del dialogo (ricarica · scarica entrambe e ricarica · sovrascrivi)
+    passano TUTTE da `_p158Esegui(ids, scelta)` (dal 21 dic 2026, P158 tappa 1):
+    prima legge le versioni remote e mette da parte una copia con ENTRAMBE le
+    versioni in IndexedDB chiave `ng_conflitti_copie` (ripiego localStorage,
+    ultime 20); se la remota non si legge NON esegue la scelta e l'id resta
+    sporco. Le copie si scaricano da Impostazioni → Supabase (`#ss-conflitti`).
+    Il file ha `tipo:'nutrigest-conflitto'`: è di consultazione, e importa() lo
+    rifiuta, perché importa() sostituisce TUTTO il db col contenuto del file.
     _dirtyIds NON si svuota in blocco: ogni id esce alla propria conferma 2xx.
     Impronta del contenuto: `_p157Impronta(p)` (FNV-1a a 32 bit + lunghezza del
     JSON) salvata in localStorage `p157Impronte` da _pazFetchBlob, _pushRigaPerId,
