@@ -10,6 +10,19 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+21 DICEMBRE 2026 — P71 COLLAUDATA SU MAC E IPHONE, VOCE CHIUSA. Baseline `f55a6ad`, nessuna riga di
+codice toccata.
+
+**Mac (Safari).** Paziente di prova salvato, «Sincronizza», chiusura con Cmd+Q, riapertura: presente.
+Verificato anche sul server (sola lettura). Poi una modifica (telefono) salvata chiedendo di NON
+premere «Sincronizza»: arrivata sul server in meno di un minuto.
+**iPhone (Safari).** Partiva da 0 pazienti, mai sincronizzato: «Sincronizza» ne scarica 88, paziente di
+prova e telefono compresi; dopo chiusura e riapertura di Safari restano 88.
+**Conteggio.** Sul server 89 schede, a video 88: la differenza e' un prenotato, escluso dal contatore
+(sta in «In arrivo»).
+**Non chiarito.** 57 schede con `updated_at` alle 13:03 del 21 dic, prima del collaudo: causa non
+verificata, contenuto non controllato. Nessun paziente mancante nei conteggi.
+
 20 DICEMBRE 2026 (sera) — P71: LA MEMORIA LOCALE PASSA IN IndexedDB, E UN SALVATAGGIO FALLITO
 NON FERMA PIU' L'INVIO AL SERVER NE' PASSA IN SILENZIO. Baseline `9223827`.
 

@@ -39,7 +39,7 @@
 | ~~**P106**~~ ✅ chiusa 13 lug 2026 (REVOKE su `rls_auto_enable()`, event trigger `ensure_rls` intatto, v. sotto) | — | — | — | — |
 | **P107** attivare Leaked Password Protection | — (manuale) | — | — | 🔴 Bloccata: richiede piano Supabase Pro (verificato 13 lug 2026) |
 | **P70** escaping XSS | Sonnet | Medium | OFF | Meccanico ma esteso (186 innerHTML), a lotti |
-| **P71** IndexedDB | Opus | High | ON | ✅ G1+G3 implementati 20 dic 2026 — collaudo su Safari/Mac da fare |
+| **P71** IndexedDB | Opus | High | ON | ✅ Chiusa e collaudata 21 dic 2026 (G1+G3, commit `f55a6ad`) |
 | **P72** SRI CDN | — | — | — | ✅ Chiusa 13 lug — self-hosting invece di SRI |
 | ~~**P73**~~ ✅ chiusa 16 lug 2026 (revisione linguaggio prescrittivo, commit `34dd1ae` — v. scheda; resta solo il punto 4, lista sentinella come test, spostato dentro P78) | — | — | — | — |
 | **P75** SMTP proprio | Sonnet | Low | OFF | Configurazione Supabase + DNS |
@@ -248,14 +248,6 @@
 **SCHEDA:** Stato: Da fare (a P70 chiusa) · Priorità: BASSA oggi, sale con P70 · Categoria: Sicurezza · Dipendenze: P70 (va rivalutata insieme, non prima).
 
 > Nota di riconciliazione: voce assente dall'Analisi Critica (aggiunta alla Roadmap dopo la prima stesura, mai passata per la revisione CTO) — reintegrata dopo il controllo di completezza dell'8 luglio 2026. Merita revisione critica quando si arriva a lavorare P70.
-
-### P71 — Storage locale → IndexedDB 🟡 G1+G3 IMPLEMENTATI 20 dic 2026 — COLLAUDO SU SAFARI/MAC DA FARE
-**STATO AL 20 DIC 2026 (leggere prima del resto della scheda, che e' il ragionamento di luglio).** La misura che G1 doveva fornire e' arrivata dai fatti: Safari si fermava a 36-42 pazienti ("quota exceeded"), e un paziente creato sul Mac non e' mai arrivato su Supabase perche' l'eccezione di `saveLocal()` fermava il push. Fatti insieme G1 (avviso rosso `#ng-salva-ko`, contatore `#ss-mem`) e G3 (db in IndexedDB, migrazione verificata, `saveLocal()` che non lancia mai). **G2 (compressione) saltato di proposito**: toppa che rimanda il limite. Dettaglio, test e rollback nel CHANGELOG del 20 dic 2026 (sera). Resta: collaudo di Fabrizio su Mac e iPhone; poi la scheda va in archivio.
-**L'APPROCCIO ORIGINARIO:** migrare l'intero db a IndexedDB con layer di compatibilità e migrazione automatica.
-**LA CRITICA DEL CTO:** è la voce più "da manuale" della roadmap, e per questo sospetta: **nessuno ha misurato**. Se i referti non vengono persistiti come base64 nel blob, il db reale potrebbe pesare 300KB e la migrazione essere ingegneria per un problema inesistente. In compenso l'impatto nascosto è concreto: IndexedDB è async → il boot dell'app diventa async → tutto il flusso di init (login, load, render) va rivisto.
-**LA SOLUZIONE OTTIMIZZATA:** tre gradini, si sale solo se i numeri lo chiedono. (G1 — oggi, 20 min: gauge `JSON.stringify(db).length` in Impostazioni + warning non-silenzioso al 60% dei ~5MB + verifica: i base64 dei referti finiscono nel blob? Se sì, smettere subito di persistirli è la vera correzione). (G2 — se >2MB: compressione LZ-string sul valore localStorage: 3-5× di pista con 30 righe e zero cambi di architettura). (G3 — se cresce ancora o arriva P48: IndexedDB con wrapper async e boot rivisto). La roadmap parte da G3: si parte da G1.
-**FOCUS COMPONENTI COINVOLTI:** Frontend/storage; G3 tocca il boot (rischio init).
-**SCHEDA:** Stato: **G1+G3 implementati, collaudo da fare** (20 dic 2026) · Priorità: Alta (era Bassa→Media; i dati hanno deciso) · C: 1/2/4 per gradino | I: 3 | R: 1/1/4 · Modello: Sonnet (Bassa) G1-G2; Fable (Alto) G3 · Autonomia: L1.
 
 ### P75 — SMTP proprio
 **L'APPROCCIO ORIGINARIO:** dominio email proprio con SPF/DKIM al posto del mittente Supabase Free; template personalizzati.
@@ -1874,6 +1866,14 @@ nutrizionali e significato del bianco.
 # ARCHIVIO — ragionamento CTO delle voci chiuse
 
 > Voci completate per intero e uscite dalla pianificazione attiva (REGOLA FONDAMENTALE). Il ragionamento CTO originale è conservato qui perché "c'è SEMPRE un modo di sapere perché è stata presa una decisione". Lo stato del codice, i commit e le note di sessione sono nel CHANGELOG e nel Contesto.
+
+### P71 — Storage locale → IndexedDB ✅ CHIUSA E COLLAUDATA 21 dicembre 2026 (G1+G3, commit `f55a6ad`)
+**STATO AL 20 DIC 2026 (leggere prima del resto della scheda, che e' il ragionamento di luglio).** La misura che G1 doveva fornire e' arrivata dai fatti: Safari si fermava a 36-42 pazienti ("quota exceeded"), e un paziente creato sul Mac non e' mai arrivato su Supabase perche' l'eccezione di `saveLocal()` fermava il push. Fatti insieme G1 (avviso rosso `#ng-salva-ko`, contatore `#ss-mem`) e G3 (db in IndexedDB, migrazione verificata, `saveLocal()` che non lancia mai). **G2 (compressione) saltato di proposito**: toppa che rimanda il limite. Dettaglio, test e rollback nel CHANGELOG del 20 dic 2026 (sera). Collaudata da Fabrizio su Mac e iPhone il 21 dic 2026 (CHANGELOG).
+**L'APPROCCIO ORIGINARIO:** migrare l'intero db a IndexedDB con layer di compatibilità e migrazione automatica.
+**LA CRITICA DEL CTO:** è la voce più "da manuale" della roadmap, e per questo sospetta: **nessuno ha misurato**. Se i referti non vengono persistiti come base64 nel blob, il db reale potrebbe pesare 300KB e la migrazione essere ingegneria per un problema inesistente. In compenso l'impatto nascosto è concreto: IndexedDB è async → il boot dell'app diventa async → tutto il flusso di init (login, load, render) va rivisto.
+**LA SOLUZIONE OTTIMIZZATA:** tre gradini, si sale solo se i numeri lo chiedono. (G1 — oggi, 20 min: gauge `JSON.stringify(db).length` in Impostazioni + warning non-silenzioso al 60% dei ~5MB + verifica: i base64 dei referti finiscono nel blob? Se sì, smettere subito di persistirli è la vera correzione). (G2 — se >2MB: compressione LZ-string sul valore localStorage: 3-5× di pista con 30 righe e zero cambi di architettura). (G3 — se cresce ancora o arriva P48: IndexedDB con wrapper async e boot rivisto). La roadmap parte da G3: si parte da G1.
+**FOCUS COMPONENTI COINVOLTI:** Frontend/storage; G3 tocca il boot (rischio init).
+**SCHEDA:** Stato: ✅ **Chiusa e collaudata** (21 dic 2026, commit `f55a6ad`) · Priorità: Alta (era Bassa→Media; i dati hanno deciso) · C: 1/2/4 per gradino | I: 3 | R: 1/1/4 · Modello: Sonnet (Bassa) G1-G2; Fable (Alto) G3 · Autonomia: L1.
 
 ### P145 — La scheda InBody alla PRIMA misurazione ✅ CHIUSA 30 luglio 2026 (5ª sessione)
 **IL PROBLEMA (portato da Fabrizio con uno screenshot di un paziente nuovo):** su un paziente con una sola misurazione la scheda InBody non mostrava **nessun grafico**. Tutti e sei i riquadri erano costruiti dentro un unico `if(hasMulti)` (`sorted.length>=2`), e restavano a video solo la silhouette segmentale e la tendina delle misurazioni.
