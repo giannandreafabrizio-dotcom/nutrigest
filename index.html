@@ -4447,7 +4447,7 @@ async function _pazAssicuraBlob(id){
   if(loc){
     if(!idx || !idx.updated_at) return loc;
     const base=_p69LoadBaseline()[id];
-    if(base && base===idx.updated_at) return loc; // fresco: nessuna rete
+    if(base && _tsStessoIstante(base, idx.updated_at)) return loc; // fresco: nessuna rete
     const fresh=await _pazFetchBlob(id);
     if(!fresh) notif('⚠ Offline: mostro l\'ultima copia locale della scheda',3000);
     return fresh||loc;
@@ -4518,7 +4518,7 @@ async function _pazIdrataCambiatiOra(){
   const daScaricare=(window._pazIndex||[]).filter(r=>{
     if(!r||!r.id||dirty.has(r.id)) return false;
     if(!presenti[r.id]) return true;          // mai scaricato su questo dispositivo
-    return base[r.id]!==r.updated_at;         // versione locale superata
+    return !_tsStessoIstante(base[r.id], r.updated_at); // versione locale superata
   }).map(r=>r.id);
   for(const id of daScaricare){ await _pazFetchBlob(id); }
   if(daScaricare.length){
@@ -4624,7 +4624,7 @@ function _p157Decidi(st){
   // scrive niente. Senza questa riga il primo sync dopo l'aggiornamento
   // riscriverebbe tutti e 41 i pazienti — cioè proprio il gesto che
   // P157 esiste per evitare.
-  if(noto && base!==null && base===st.remotoUpdatedAt) return 'salta-allineato';
+  if(noto && base!==null && _tsStessoIstante(base, st.remotoUpdatedAt)) return 'salta-allineato';
   return 'push';
 }
 
@@ -5541,6 +5541,20 @@ function _p69SetBaselineFromRows(rows){
   const m=_p69LoadBaseline();
   rows.forEach(function(row){ if(row && row.id && row.updated_at) m[row.id]=row.updated_at; });
   _p69StoreBaseline(m);
+}
+// Due marche temporali indicano lo stesso istante? Si confrontano come
+// ISTANTI, mai come testo: dopo un push la baseline è scritta dal client
+// (`2026-12-21T17:43:06.602Z`), mentre il server restituisce lo stesso
+// istante come `2026-12-21T17:43:06.602+00:00`. Il confronto fra stringhe
+// le dava diverse, e la sincronizzazione successiva riscaricava ogni
+// scheda appena inviata (scoperto il 21 dic 2026 durante P160). Non
+// dipende dal fuso orario del dispositivo: entrambe le forme sono UTC.
+// Una marca vuota o illeggibile non è mai «lo stesso istante».
+function _tsStessoIstante(a, b){
+  if(a===undefined || a===null || a==='' || b===undefined || b===null || b==='') return false;
+  if(a===b) return true;
+  const ta=Date.parse(a), tb=Date.parse(b);
+  return !isNaN(ta) && !isNaN(tb) && ta===tb;
 }
 function _p69NomePaz(id){
   const p=(db.pazienti||[]).find(function(x){ return x && x.id===id; });

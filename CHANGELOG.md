@@ -31,7 +31,18 @@ nessun `.sort`/`.reverse` in place su `p.inbody`, nemmeno tramite una variabile 
 **Lezione (regola 10, aggiunta).** L'invariante si garantisce nel punto di scrittura, ma un `sort()`
 in JavaScript **è** una scrittura: ordina l'array che riceve. Un lettore che «ordina per guardare»
 riscrive il dato di tutti gli altri. Per questo la guardia è meccanica e non affidata alla penna.
-**Aperto (tappa 2 di P160):** quali calcoli salvati dal 30 luglio possono aver usato un InBody vecchio.
+**Pubblicata e collaudata** (`70146ae`). Dopo il ricaricamento, due sincronizzazioni hanno riscritto zero
+righe. La riscrittura delle 19:16 veniva ancora dalla pagina vecchia.
+**Tappa 2 (sola lettura).** Sui 56 salvataggi dei macro dal 30 luglio: 34 con un solo InBody, 17 giusti,
+**5 fatti col referto più vecchio**: Buono R., Lamacchia F., Pietracito A., Scandiffio M.C., Terzoli R.
+Scarti piccoli (proteine ≤2,3 g, MB ±28 kcal), tranne Lamacchia, ~80 kcal/die in più. Il contesto dato
+all'AI non è salvato e non si può verificare. Dettagli e limiti nella scheda P160.
+**Trovato di passaggio:** la baseline dopo un push è `…Z` mentre il server risponde `…+00:00`, quindi la
+sincronizzazione successiva riscarica ogni scheda appena inviata. **Risolto la sera stessa:** helper
+`_tsStessoIstante(a,b)` nei tre punti che confrontavano testo (`_pazAssicuraBlob`, `_pazIdrataCambiatiOra`,
+`_p157Decidi`). Non dipende dal fuso del dispositivo (Mac e PC usati anche in America): entrambe le forme
+sono UTC. Test `s2-istanti-non-testo` con guardia meccanica; sul codice vecchio 5 prove su 6 rosse.
+Suite 806, 805 verdi (resta il solito `RIALLINEA`).
 
 21 DICEMBRE 2026 (pomeriggio) — P113: UN SOLO RINNOVO DEL PASS, NESSUNA SCRITTURA COL PASS
 SCADUTO, UN PIANO RIFIUTATO DAL SERVER NON SPARISCE PIU', SENZA RETE NON SI PERDE IL «RESTA

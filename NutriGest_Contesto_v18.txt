@@ -603,7 +603,9 @@ Supabase: https://zrhmspylnlklppvhgplp.supabase.co
     pazienti è LEGGERO: scarica la sola proiezione dei campi di lista
     (window._pazIndex, vedi STRUTTURA DATI), NON più i blob interi. Subito dopo,
     _pazIdrataCambiati scarica il blob completo dei SOLI pazienti nuovi o cambiati
-    (updated_at ≠ baseline P69) e li sostituisce al volo in db.pazienti: i non
+    (updated_at ≠ baseline P69 — confronto fra ISTANTI con _tsStessoIstante(a,b),
+    mai fra stringhe: la baseline scritta dal push è `…Z`, il server risponde
+    `…+00:00`; così dal 21 dic 2026) e li sostituisce al volo in db.pazienti: i non
     cambiati non viaggiano (taglio payload), ma il dispositivo resta completo
     (offline ok, generatore/dashboard completi). La presenza remota comanda come
     prima (un paziente assente da remoto esce dalla cache locale, salvo dirty/in
