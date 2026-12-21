@@ -39,7 +39,7 @@
 | ~~**P106**~~ ✅ chiusa 13 lug 2026 (REVOKE su `rls_auto_enable()`, event trigger `ensure_rls` intatto, v. sotto) | — | — | — | — |
 | **P107** attivare Leaked Password Protection | — (manuale) | — | — | 🔴 Bloccata: richiede piano Supabase Pro (verificato 13 lug 2026) |
 | **P70** escaping XSS | Sonnet | Medium | OFF | Meccanico ma esteso (186 innerHTML), a lotti |
-| **P71** IndexedDB | Opus | High | ON | Migrazione storage, retrocompatibilità |
+| **P71** IndexedDB | Opus | High | ON | ✅ G1+G3 implementati 20 dic 2026 — collaudo su Safari/Mac da fare |
 | **P72** SRI CDN | — | — | — | ✅ Chiusa 13 lug — self-hosting invece di SRI |
 | ~~**P73**~~ ✅ chiusa 16 lug 2026 (revisione linguaggio prescrittivo, commit `34dd1ae` — v. scheda; resta solo il punto 4, lista sentinella come test, spostato dentro P78) | — | — | — | — |
 | **P75** SMTP proprio | Sonnet | Low | OFF | Configurazione Supabase + DNS |
@@ -198,7 +198,8 @@
 ### P113 — Una sola procedura di sessione (unificazione rinnovo token)
 **Descrizione:** quattro punti diversi del codice rispondono alla stessa domanda "sei collegato? rinnova il token": `assicuraTokenValido` (sync, timer ogni 30 min), `_aiTokenPerProxy` (chiamate AI), `verificaSessioneEAvvia` (avvio), `_aiPronto` (guardia UI). Tutti usano lo stesso refresh_token **monouso**: due rinnovi concorrenti (es. timer + generazione piano) sono una gara; dentro la finestra di tolleranza di Supabase va bene, fuori il secondo fallisce. Prima di P66c il fallback diretto mascherava l'esito; ora un fallimento sarebbe visibile.
 **Soluzione:** una sola funzione di rinnovo con "lucchetto" anti-concorrenza (chi arriva mentre un rinnovo è già in corso ne attende l'esito invece di lanciarne un altro); le altre diventano involucri sottili; buffer unificato a 120s.
-**SCHEDA:** Stato: Da fare · Priorità: Media (sale ad Alta se compaiono errori "sessione non valida" durante l'uso AI) · Categoria: Robustezza/Auth · Dipendenze: nessuna (post P66c) · Modello: Fable piano, Sonnet esecuzione · Autonomia: L1 con test verdi prima/dopo · Origine: indagine del 18 lug 2026.
+**15 dic 2026 — il caso previsto si e' visto:** salvando un piano da un PC di lavoro, `piani` ha risposto 401 / `42501` (RLS) due volte; al secondo tentativo, a token rinnovato, il salvataggio e' riuscito. Nessun dato perso, ma e' esattamente la gara di rinnovo descritta qui. **Prossima voce dopo il collaudo di P71.**
+**SCHEDA:** Stato: Da fare · Priorità: **Alta dal 15 dic 2026** (era Media: sono comparsi errori di sessione durante l'uso) · Categoria: Robustezza/Auth · Dipendenze: nessuna (post P66c) · Modello: Fable piano, Sonnet esecuzione · Autonomia: L1 con test verdi prima/dopo · Origine: indagine del 18 lug 2026.
 
 ### P114 — Revisione motore TDEE (da revisione critica proposte ChatGPT, 19 lug 2026)
 **Descrizione:** piano di miglioramento del motore TDEE nato dall'analisi critica di 11 proposte esterne, filtrate sul codice reale. Scartate: database MET a 150-200 voci (le 28 attuali + griglia coprono tutto), previsione perdita peso a data-obiettivo (regola 7000 kcal/kg falsa oltre 4-6 settimane), cambio formula MB (Katch-McArdle su FFM InBody è già la scelta corretta; più formule alternative = pseudo-precisione senza criterio di scelta), correttore fisso di adattamento metabolico (variabilità individuale troppo alta — sostituito dal TDEE osservato, passo 4). Verificato che cronotipo e orario allenamento NON entrano nel TDEE (già solo metadati: le proposte #8/#9 partivano da premessa errata).
@@ -248,12 +249,13 @@
 
 > Nota di riconciliazione: voce assente dall'Analisi Critica (aggiunta alla Roadmap dopo la prima stesura, mai passata per la revisione CTO) — reintegrata dopo il controllo di completezza dell'8 luglio 2026. Merita revisione critica quando si arriva a lavorare P70.
 
-### P71 — Storage locale → IndexedDB
+### P71 — Storage locale → IndexedDB 🟡 G1+G3 IMPLEMENTATI 20 dic 2026 — COLLAUDO SU SAFARI/MAC DA FARE
+**STATO AL 20 DIC 2026 (leggere prima del resto della scheda, che e' il ragionamento di luglio).** La misura che G1 doveva fornire e' arrivata dai fatti: Safari si fermava a 36-42 pazienti ("quota exceeded"), e un paziente creato sul Mac non e' mai arrivato su Supabase perche' l'eccezione di `saveLocal()` fermava il push. Fatti insieme G1 (avviso rosso `#ng-salva-ko`, contatore `#ss-mem`) e G3 (db in IndexedDB, migrazione verificata, `saveLocal()` che non lancia mai). **G2 (compressione) saltato di proposito**: toppa che rimanda il limite. Dettaglio, test e rollback nel CHANGELOG del 20 dic 2026 (sera). Resta: collaudo di Fabrizio su Mac e iPhone; poi la scheda va in archivio.
 **L'APPROCCIO ORIGINARIO:** migrare l'intero db a IndexedDB con layer di compatibilità e migrazione automatica.
 **LA CRITICA DEL CTO:** è la voce più "da manuale" della roadmap, e per questo sospetta: **nessuno ha misurato**. Se i referti non vengono persistiti come base64 nel blob, il db reale potrebbe pesare 300KB e la migrazione essere ingegneria per un problema inesistente. In compenso l'impatto nascosto è concreto: IndexedDB è async → il boot dell'app diventa async → tutto il flusso di init (login, load, render) va rivisto.
 **LA SOLUZIONE OTTIMIZZATA:** tre gradini, si sale solo se i numeri lo chiedono. (G1 — oggi, 20 min: gauge `JSON.stringify(db).length` in Impostazioni + warning non-silenzioso al 60% dei ~5MB + verifica: i base64 dei referti finiscono nel blob? Se sì, smettere subito di persistirli è la vera correzione). (G2 — se >2MB: compressione LZ-string sul valore localStorage: 3-5× di pista con 30 righe e zero cambi di architettura). (G3 — se cresce ancora o arriva P48: IndexedDB con wrapper async e boot rivisto). La roadmap parte da G3: si parte da G1.
 **FOCUS COMPONENTI COINVOLTI:** Frontend/storage; G3 tocca il boot (rischio init).
-**SCHEDA:** Stato: **Da verificare** (G1 decide) · Priorità: Bassa→Media (dato-dipendente) · C: 1/2/4 per gradino | I: 3 | R: 1/1/4 · Modello: Sonnet (Bassa) G1-G2; Fable (Alto) G3 · Autonomia: L1.
+**SCHEDA:** Stato: **G1+G3 implementati, collaudo da fare** (20 dic 2026) · Priorità: Alta (era Bassa→Media; i dati hanno deciso) · C: 1/2/4 per gradino | I: 3 | R: 1/1/4 · Modello: Sonnet (Bassa) G1-G2; Fable (Alto) G3 · Autonomia: L1.
 
 ### P75 — SMTP proprio
 **L'APPROCCIO ORIGINARIO:** dominio email proprio con SPF/DKIM al posto del mittente Supabase Free; template personalizzati.

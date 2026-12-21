@@ -555,6 +555,12 @@ main{flex:1;overflow-y:auto;}
 
 </head>
 <body>
+<!-- P71 (20 dic 2026) — avviso fisso: il salvataggio sul dispositivo NON è riuscito -->
+<div id="ng-salva-ko" role="alert" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#c0392b;color:#fff;padding:.7rem 1rem;font-size:.85rem;gap:.8rem;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.35)">
+  <strong>⚠ Salvataggio su questo dispositivo NON riuscito.</strong>
+  <span id="ng-salva-ko-msg">Il lavoro è ancora nella pagina: premi Sincronizza, aspetta il verde e non chiudere la pagina.</span>
+  <button type="button" onclick="syncNow()" style="background:#fff;color:#c0392b;border:0;border-radius:6px;padding:.35rem .8rem;font-weight:700;cursor:pointer">↺ Sincronizza ora</button>
+</div>
 
 <!-- ── SCHERMATA LOGIN ── -->
 <div id="ng-login-screen">
@@ -1206,6 +1212,7 @@ main{flex:1;overflow-y:auto;}
       <div>Stato: <span id="ss-stato" style="font-weight:600"></span></div>
       <div>Ultima sincronizzazione: <span id="ss-ts" style="font-weight:600"></span></div>
       <div>Pazienti in DB: <span id="ss-rec" style="font-weight:600;color:var(--teal)"></span></div>
+      <div>Memoria del dispositivo: <span id="ss-mem" style="font-weight:600"></span></div>
       <div style="margin-top:.4rem;display:flex;gap:.4rem;flex-wrap:wrap">
         <button class="btn btn-g btn-sm" onclick="syncNow()">↺ Sincronizza ora</button>
         <button class="btn btn-g btn-sm" onclick="testConnSupabase()">🔌 Testa connessione</button>
@@ -4043,8 +4050,185 @@ window._alGroupStato={};
 function getCfg(){try{return JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){return{};}}
 function saveCfgL(c){localStorage.setItem(CFG_KEY,JSON.stringify(c));}
 function getUrl(){return getCfg().scriptUrl||'';}
-function saveLocal(){localStorage.setItem(DB_KEY,JSON.stringify(db));if(document.getElementById('page-dashboard')?.classList.contains('active'))renderDashboard();}
-function loadLocal(){try{const r=localStorage.getItem(DB_KEY);if(r){db=JSON.parse(r);['pazienti','ricette','eventi','entrate','piani','templatePiani'].forEach(k=>{if(!db[k])db[k]=[];});if(!db.disponibilita)db.disponibilita={};if(!db.alimentiCustom)db.alimentiCustom=[];
+// ════════════════════════════════════════════════════════════════
+// P71 — MEMORIA LOCALE: G1 (avviso) + G3 (IndexedDB) — 20 dic 2026
+// PRIMA: db salvato in localStorage, limite ~5 MB per sito su Safari (Mac e
+// iPhone). Superato il limite, setItem lanciava un'eccezione NON gestita:
+// il chiamante si interrompeva PRIMA dell'invio al server. Risultato reale
+// (nov 2026): un paziente nuovo creato sul Mac era visibile a schermo, non
+// era scritto né in locale né su Supabase, ed è sparito alla chiusura.
+// ORA: (1) saveLocal() non lancia MAI — l'invio al server prosegue sempre;
+// (2) un salvataggio fallito accende l'avviso rosso fisso #ng-salva-ko;
+// (3) il db vive in IndexedDB (centinaia di MB), con migrazione automatica
+// e verificata da localStorage, che poi viene liberato;
+// (4) se IndexedDB manca o non risponde entro il timeout → localStorage come
+// prima, ma con gli avvisi. Le altre chiavi piccole restano in localStorage.
+// ════════════════════════════════════════════════════════════════
+const _NG_IDB_NOME='nutrigest', _NG_IDB_STORE='kv', _NG_IDB_TIMEOUT_MS=6000;
+let _ngIdb=null;      // connessione IndexedDB aperta (null = si usa localStorage)
+let _ngDbRaw=null;    // JSON del db letto all'avvio, consumato da loadLocal()
+let _ngCodaJson=null; // ultimo stato del db in attesa di scrittura
+window._ngStorage={modo:'localStorage', precaricato:false, abbandonato:false, byte:0, ultimoOk:null, ultimoErrore:null, scritturaInCorso:false};
+
+function _ngConTimeout(prom, ms){ return Promise.race([prom, new Promise(function(res){ setTimeout(function(){ res('__timeout__'); }, ms); })]); }
+function _ngIdbApri(){
+  return new Promise(function(res){
+    try{
+      if(!window.indexedDB) return res(null);
+      const rq=indexedDB.open(_NG_IDB_NOME,1);
+      rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore(_NG_IDB_STORE); }catch(e){} };
+      rq.onsuccess=function(){ const d=rq.result; d.onversionchange=function(){ try{ d.close(); }catch(e){} }; res(d); };
+      rq.onerror=function(){ res(null); };
+      rq.onblocked=function(){ res(null); };
+    }catch(e){ res(null); }
+  });
+}
+function _ngIdbGet(k){
+  return new Promise(function(res,rej){
+    try{
+      const rq=_ngIdb.transaction(_NG_IDB_STORE,'readonly').objectStore(_NG_IDB_STORE).get(k);
+      rq.onsuccess=function(){ res(rq.result===undefined?null:rq.result); };
+      rq.onerror=function(){ rej(rq.error||new Error('IndexedDB: lettura fallita')); };
+    }catch(e){ rej(e); }
+  });
+}
+function _ngIdbPut(k,v){
+  return new Promise(function(res,rej){
+    try{
+      const tx=_ngIdb.transaction(_NG_IDB_STORE,'readwrite');
+      tx.objectStore(_NG_IDB_STORE).put(v,k);
+      tx.oncomplete=function(){ res(true); };
+      tx.onerror=function(){ rej(tx.error||new Error('IndexedDB: scrittura fallita')); };
+      tx.onabort=function(){ rej(tx.error||new Error('IndexedDB: scrittura annullata (spazio?)')); };
+    }catch(e){ rej(e); }
+  });
+}
+function _ngLsLeggi(){ try{ return localStorage.getItem(DB_KEY); }catch(e){ return null; } }
+// Versione sincrona: nessun IndexedDB nel browser (o ambiente di test) → localStorage.
+function _ngStoragePrecaricaSync(){
+  const st=window._ngStorage;
+  st.modo='localStorage'; _ngDbRaw=_ngLsLeggi(); st.precaricato=true;
+}
+async function _ngStoragePrecaricaInterno(){
+  const st=window._ngStorage;
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+  const ls=_ngLsLeggi();
+  const d=await _ngIdbApri();
+  if(st.abbandonato) return;
+  if(!d){ _ngStoragePrecaricaSync(); console.warn('[P71] IndexedDB non disponibile: resto su localStorage'); return; }
+  _ngIdb=d;
+  try{
+    let v=await _ngIdbGet(DB_KEY);
+    if(st.abbandonato) return;
+    if(v===null && ls){
+      // MIGRAZIONE una tantum: copia, rilettura di verifica, poi libera localStorage.
+      await _ngIdbPut(DB_KEY, ls);
+      const verifica=await _ngIdbGet(DB_KEY);
+      if(verifica!==ls) throw new Error('verifica della migrazione fallita');
+      try{ await _ngIdbPut('ng_db_copia_migrazione', ls); }catch(e){}
+      if(st.abbandonato) return;
+      try{ localStorage.removeItem(DB_KEY); }catch(e){}
+      console.log('[P71] db migrato in IndexedDB ('+ls.length+' caratteri); localStorage liberato');
+      v=ls;
+    }else if(v!==null && ls){
+      // Residuo scritto da una versione vecchia dell'app: vale IndexedDB,
+      // il residuo si conserva come copia (recuperabile) e si libera lo spazio.
+      try{ await _ngIdbPut('ng_db_residuo_localstorage', ls); localStorage.removeItem(DB_KEY); }catch(e){}
+      console.warn('[P71] ng_db residuo in localStorage: conservato in IndexedDB, vale IndexedDB');
+    }
+    _ngDbRaw=v; st.modo='indexeddb'; st.precaricato=true;
+  }catch(e){
+    console.error('[P71] IndexedDB in errore, resto su localStorage:', e);
+    _ngIdb=null; _ngStoragePrecaricaSync();
+  }
+}
+async function _ngStoragePrecarica(){
+  const st=window._ngStorage;
+  const r=await _ngConTimeout(_ngStoragePrecaricaInterno(), _NG_IDB_TIMEOUT_MS);
+  if(r==='__timeout__' && !st.precaricato){
+    st.abbandonato=true; _ngIdb=null; _ngStoragePrecaricaSync();
+    console.error('[P71] IndexedDB non risponde entro '+_NG_IDB_TIMEOUT_MS+' ms: resto su localStorage');
+  }
+}
+function _ngSalvataggioOk(){
+  const st=window._ngStorage, eraKo=!!st.ultimoErrore;
+  st.ultimoOk=Date.now(); st.ultimoErrore=null;
+  if(eraKo){
+    const b=document.getElementById('ng-salva-ko'); if(b) b.style.display='none';
+    try{ notif('✅ Salvataggio sul dispositivo di nuovo riuscito',3500); }catch(e){}
+    try{ _ngAggiornaMem(); }catch(e){}
+  }
+}
+function _ngSalvataggioKo(e){
+  const st=window._ngStorage;
+  const nome=(e&&e.name)||'', msg=(e&&e.message)||String(e);
+  const quota=/quota/i.test(nome+' '+msg);
+  st.ultimoErrore={quando:Date.now(), msg:(nome?nome+': ':'')+msg, quota:quota};
+  console.error('[P71] SALVATAGGIO LOCALE FALLITO —', e);
+  const b=document.getElementById('ng-salva-ko');
+  if(b){
+    const t=document.getElementById('ng-salva-ko-msg');
+    if(t) t.textContent=(quota?'Memoria del browser piena. ':'')+'Il lavoro è ancora nella pagina: premi Sincronizza, aspetta il verde e non chiudere la pagina.';
+    b.style.display='flex';
+  }
+  try{ _ngAggiornaMem(); }catch(_){}
+}
+function _ngScriviInCoda(json){
+  _ngCodaJson=json;
+  if(!window._ngStorage.scritturaInCorso) _ngSvuotaCoda();
+}
+async function _ngSvuotaCoda(){
+  const st=window._ngStorage; st.scritturaInCorso=true;
+  try{
+    while(_ngCodaJson!==null){
+      const j=_ngCodaJson; _ngCodaJson=null;
+      try{ await _ngIdbPut(DB_KEY,j); _ngSalvataggioOk(); }catch(e){ _ngSalvataggioKo(e); }
+    }
+  }finally{ st.scritturaInCorso=false; }
+}
+// Contatore in Impostazioni → Supabase (P71-G1).
+async function _ngAggiornaMem(){
+  const el=document.getElementById('ss-mem'); if(!el) return;
+  const st=window._ngStorage;
+  let car=st.byte; if(!car){ try{ car=JSON.stringify(db).length; }catch(e){ car=0; } }
+  const mb=car/1048576;
+  let txt=mb.toFixed(1)+' MB — '+(st.modo==='indexeddb'?'IndexedDB':'localStorage (limite ~5 MB)');
+  let col='var(--teal)';
+  if(st.modo!=='indexeddb'){ if(mb>=3) col='#f87171'; else if(mb>=2) col='#f59e0b'; }
+  if(st.ultimoErrore){ txt+=' — ⚠ ultimo salvataggio FALLITO'; col='#f87171'; }
+  el.textContent=txt; el.style.color=col;
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      const e=await navigator.storage.estimate();
+      if(e&&e.quota) el.textContent=txt+' · spazio libero stimato ~'+Math.round((e.quota-(e.usage||0))/1048576)+' MB';
+    }
+  }catch(e){}
+}
+// Non far chiudere la pagina mentre una scrittura è ancora in corso.
+window.addEventListener('beforeunload', function(ev){
+  if(window._ngStorage&&window._ngStorage.scritturaInCorso){ ev.preventDefault(); ev.returnValue=''; }
+});
+// saveLocal(): NON lancia mai eccezioni (prima un errore di spazio fermava il chiamante
+// prima del push al server). Prima del precaricamento non scrive nulla: il db in
+// memoria è ancora quello vuoto di default e cancellerebbe la copia vera.
+function saveLocal(){
+  const st=window._ngStorage;
+  if(!st.precaricato){
+    console.warn('[P71] saveLocal prima del caricamento della memoria: ignorato');
+  }else{
+    let json=null;
+    try{ json=JSON.stringify(db); }catch(e){ _ngSalvataggioKo(e); }
+    if(json!==null){
+      st.byte=json.length;
+      if(st.modo==='indexeddb' && _ngIdb){ _ngScriviInCoda(json); }
+      else{ try{ localStorage.setItem(DB_KEY,json); _ngSalvataggioOk(); }catch(e){ _ngSalvataggioKo(e); } }
+    }
+  }
+  // Anche il ridisegno della dashboard non deve fermare chi ha chiamato saveLocal().
+  try{ if(document.getElementById('page-dashboard')?.classList.contains('active'))renderDashboard(); }
+  catch(e){ console.error('[P71] renderDashboard dopo il salvataggio:', e); }
+}
+function loadLocal(){try{const r=window._ngStorage.precaricato?_ngDbRaw:localStorage.getItem(DB_KEY);_ngDbRaw=null;if(r){db=JSON.parse(r);['pazienti','ricette','eventi','entrate','piani','templatePiani'].forEach(k=>{if(!db[k])db[k]=[];});if(!db.disponibilita)db.disponibilita={};if(!db.alimentiCustom)db.alimentiCustom=[];
   // P120 — migrazione idempotente: riordina per data lo storico InBody dei
   // pazienti in cache. Serve perché ~20 punti del codice leggono la misurazione
   // "attuale" come ultima posizione dell'array: su dati vecchi inseriti in
@@ -4116,6 +4300,7 @@ function getSyncColor(){
 let _syncOk=false;
 window._syncPendingFail=false; window._syncInFlight=false; // P-SYNC-GUARD: stato iniziale
 function aggiornaStatoSync(){
+  try{ _ngAggiornaMem(); }catch(e){} // P71-G1
   const urlEl=document.getElementById('ss-url');
   const statoEl=document.getElementById('ss-stato');
   const tsEl=document.getElementById('ss-ts');
@@ -32234,10 +32419,6 @@ function gestisciRitornoAuth(){
 // ════════════════════════════════════════════════════════════════
 window._alStato={};
 window._alGroupStato={};
-loadLocal();
-_pazIndexLoad(); // P74 0.5 — indice leggero lista pazienti (dopo loadLocal: può seminarsi dalla cache blob)
-// Carica modelli rotazione custom dal localStorage (saranno poi aggiornati dal pull Supabase)
-if(typeof caricaModelliCustomLocal === 'function') caricaModelliCustomLocal();
 // Aggiungi ricette precaricate se non già presenti
 const RICETTE_DEFAULT = [
   {id:'r_default_1',nome:'Pane di segale integrale con ricotta e miele',cat:'colazione',
@@ -32271,31 +32452,48 @@ const RICETTE_DEFAULT = [
    desc:'Uova strapazzate, al tegamino o in camicia. Abbinare al pane integrale tostato.',
    tags:['colazione','proteica','senza glutine']}
 ];
-RICETTE_DEFAULT.forEach(r=>{if(!db.ricette.find(x=>x.id===r.id))db.ricette.push(r);});
-// Migrazione entrate senza studio — assegna 'curae' come default se mancante
-db.entrate.forEach(function(e){if(!e.studio)e.studio='';});
-renderPaz();
-renderCal();
-renderDashboard();
-const savedUrl=getUrl();
-if(savedUrl){const el=document.getElementById('cfg-url');if(el)el.value=savedUrl;}
-setSyncStatus(!!localStorage.getItem('lastSync'));
-aggiornaStatoSync();
-initAntCard();
+// P71 (20 dic 2026) — l'avvio aspetta il caricamento della memoria locale:
+// IndexedDB è asincrono. Senza IndexedDB (browser vecchi, test JSDOM) l'avvio
+// resta sincrono come prima. Il guscio dell'app è nascosto finché la sessione
+// non è verificata, quindi l'attesa non mostra una schermata vuota.
+function _ngAvvioResto(){
+  loadLocal();
+  _pazIndexLoad(); // P74 0.5 — indice leggero lista pazienti (dopo loadLocal: può seminarsi dalla cache blob)
+  // Carica modelli rotazione custom dal localStorage (saranno poi aggiornati dal pull Supabase)
+  if(typeof caricaModelliCustomLocal === 'function') caricaModelliCustomLocal();
+  RICETTE_DEFAULT.forEach(r=>{if(!db.ricette.find(x=>x.id===r.id))db.ricette.push(r);});
+  // Migrazione entrate senza studio — assegna 'curae' come default se mancante
+  db.entrate.forEach(function(e){if(!e.studio)e.studio='';});
+  renderPaz();
+  renderCal();
+  renderDashboard();
+  const savedUrl=getUrl();
+  if(savedUrl){const el=document.getElementById('cfg-url');if(el)el.value=savedUrl;}
+  setSyncStatus(!!localStorage.getItem('lastSync'));
+  aggiornaStatoSync();
+  initAntCard();
 
-// Verifica sessione — avvia app o mostra login
-// P30 — prima gestisci un eventuale ritorno dai link email (conferma / recupero password)
-const _ritornoAuth = gestisciRitornoAuth();
-if(_ritornoAuth==='recovery'){
-  // L'utente ha cliccato il link di recupero: mostra la schermata "nuova password"
-  document.getElementById('ng-login-screen').style.display='flex';
-  document.getElementById('ng-app-shell').style.display='none';
-  mostraNuovaPassword();
-}else{
-  verificaSessioneEAvvia().then(function(_sessAvviata){
-    if(_sessAvviata){avviaRinnovoTokenPeriodico();setTimeout(async()=>{await syncNow({avvio:true});try{await migraConcetti();renderConcettiPage();}catch(e){console.error('[CONCETTI] migrazione init error:',e);}},800);}
-  });
+  // Verifica sessione — avvia app o mostra login
+  // P30 — prima gestisci un eventuale ritorno dai link email (conferma / recupero password)
+  const _ritornoAuth = gestisciRitornoAuth();
+  if(_ritornoAuth==='recovery'){
+    // L'utente ha cliccato il link di recupero: mostra la schermata "nuova password"
+    document.getElementById('ng-login-screen').style.display='flex';
+    document.getElementById('ng-app-shell').style.display='none';
+    mostraNuovaPassword();
+  }else{
+    verificaSessioneEAvvia().then(function(_sessAvviata){
+      if(_sessAvviata){avviaRinnovoTokenPeriodico();setTimeout(async()=>{await syncNow({avvio:true});try{await migraConcetti();renderConcettiPage();}catch(e){console.error('[CONCETTI] migrazione init error:',e);}},800);}
+    });
+  }
 }
+function _ngAvvioApp(){
+  if(!window.indexedDB){ _ngStoragePrecaricaSync(); _ngAvvioResto(); return; }
+  _ngStoragePrecarica()
+    .catch(function(e){ console.error('[P71] precaricamento memoria fallito:', e); if(!window._ngStorage.precaricato) _ngStoragePrecaricaSync(); })
+    .then(function(){ try{ _ngAvvioResto(); }catch(e){ console.error('[AVVIO] errore inizializzazione:', e); } });
+}
+_ngAvvioApp();
 
 // ── Modulo P2 — Correzione interattiva piano ─────────────────────────────────
 

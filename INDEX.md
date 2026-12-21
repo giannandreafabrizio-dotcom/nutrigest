@@ -52,596 +52,596 @@ Mappa funzioni → righe di `index.html`, organizzata per area funzionale.
 ---
 
 ### CATALOGO UNICO ALIMENTI (P108 fase 0) — record {id,nome,categoriaSem,gDefault,per100g,fonte}, risoluzione id/nome
-Righe 2375-2417
+Righe 2382-2424
 
-- `2375` — _slugAlimento
-- `2383` — _catalogoIndicizza
-- `2387` — _catalogoDeindicizza
-- `2394` — costruisciCatalogo
-- `2417` — risolviAlimento
+- `2382` — _slugAlimento
+- `2390` — _catalogoIndicizza
+- `2394` — _catalogoDeindicizza
+- `2401` — costruisciCatalogo
+- `2424` — risolviAlimento
 
 ---
 
 ### MACROS PIANO — calcolo e badge macro reali vs target
-Righe 2432-2790
+Righe 2439-2797
 
-- `2432` — getValoriCREA
-- `2444` — getCurrentPaziente
-- `2479` — getKcalWeekend
-- `2534` — getMacrosRicettaComposta
-- `2551` — _macrosCella
-- `2577` — calcolaMacrosPiano
-- `2689` — pastoMaxPerMacro
-- `2718` — pastoMaxPerMacroTuttiIGiorni
-- `2724` — renderBadgeMacrosReali
+- `2439` — getValoriCREA
+- `2451` — getCurrentPaziente
+- `2486` — getKcalWeekend
+- `2541` — getMacrosRicettaComposta
+- `2558` — _macrosCella
+- `2584` — calcolaMacrosPiano
+- `2696` — pastoMaxPerMacro
+- `2725` — pastoMaxPerMacroTuttiIGiorni
+- `2731` — renderBadgeMacrosReali
 - `2611` — pctStr
 - `2612` — color
 - `2625` — row
-- `2790` — renderBadgeMacrosReali_DOM
+- `2797` — renderBadgeMacrosReali_DOM
 
 ---
 
 ### ANALISI DEL SANGUE — parsing, indici clinici derivati, interpretazione
-Righe 3075-3282
+Righe 3082-3289
 
-- `3075` — _parseAnalisiNum
-- `3083` — calcolaIndice
-- `3256` — interpretaAnalisi
-- `3268` — _interpAnalisiHtml
-- `3282` — mostraInfoRange
+- `3082` — _parseAnalisiNum
+- `3090` — calcolaIndice
+- `3263` — interpretaAnalisi
+- `3275` — _interpAnalisiHtml
+- `3289` — mostraInfoRange
 
 ---
 
 ### CONCETTI EDUCATIVI — sync Supabase, migrazione
-Righe 3429-3453
+Righe 3436-3460
 
-- `3429` — pushConcetiSupabase
-- `3439` — pullConcetiSupabase
-- `3453` — migraConcetti
+- `3436` — pushConcetiSupabase
+- `3446` — pullConcetiSupabase
+- `3460` — migraConcetti
 
 ---
 
 ### ALIMENTI — categorie funzionali/semaforo, chip UI, equivalenze porzioni
-Righe 3643-4015
+Righe 3650-4022
 
-- `3643` — getCategoriaSemaforo
-- `3660` — _getCategorieGruppo
-- `3674` — calcolaGrammaturaEquivalente
-- `3726` — _gruppoEquiv  (P121: gruppo di equivalenza + criterio per categoria funzionale)
-- `3732` — _porzioneStandard  (P121: porzione `g` di database dell'alimento)
-- `3747` — suggerisciGrEquivalente  (P121: firma a 3 argomenti, il gruppo si deduce dai due alimenti)
-- `3773` — _etichettaCriterio  (P121: ≈carbo / ≈prot / ≈grassi / fissa / porzione)
-- `3793` — _promptAlternativeGrassi  (P121: riga del prompt AI generata dal motore)
-- `3809` — ricalcolaAlternative  (P121: MOTORE UNICO, unico punto che scrive la grammatura di un'alternativa)
-- `3828` — ricalcolaAlternativePiano  (P121: applica il motore a tutte le celle di un piano)
-- `3877` — arrotondaGrammatura  (P121: sostituisce arrotondaPorzioneDiscreta — pezzi interi senza tetto / 5g)
-- `3887` — getCategoriaFunzionale
-- `3927` — catArr
-- `3943` — _tagComuniTrova
-- `3947` — getTagComuniChip
-- `3950` — setTagComuniChip
-- `3958` — setCatChips
-- `3971` — getStagioniChip
-- `3974` — setStagioniChip
-- `3981` — getProfiloChip
-- `3984` — setProfiloChip
-- `3993` — wireChipGroup
-- `4004` — wireAttrChipGroups
-- `4015` — wireRadioChipGroup
+- `3650` — getCategoriaSemaforo
+- `3667` — _getCategorieGruppo
+- `3681` — calcolaGrammaturaEquivalente
+- `3733` — _gruppoEquiv  (P121: gruppo di equivalenza + criterio per categoria funzionale)
+- `3739` — _porzioneStandard  (P121: porzione `g` di database dell'alimento)
+- `3754` — suggerisciGrEquivalente  (P121: firma a 3 argomenti, il gruppo si deduce dai due alimenti)
+- `3780` — _etichettaCriterio  (P121: ≈carbo / ≈prot / ≈grassi / fissa / porzione)
+- `3800` — _promptAlternativeGrassi  (P121: riga del prompt AI generata dal motore)
+- `3816` — ricalcolaAlternative  (P121: MOTORE UNICO, unico punto che scrive la grammatura di un'alternativa)
+- `3835` — ricalcolaAlternativePiano  (P121: applica il motore a tutte le celle di un piano)
+- `3884` — arrotondaGrammatura  (P121: sostituisce arrotondaPorzioneDiscreta — pezzi interi senza tetto / 5g)
+- `3894` — getCategoriaFunzionale
+- `3934` — catArr
+- `3950` — _tagComuniTrova
+- `3954` — getTagComuniChip
+- `3957` — setTagComuniChip
+- `3965` — setCatChips
+- `3978` — getStagioniChip
+- `3981` — setStagioniChip
+- `3988` — getProfiloChip
+- `3991` — setProfiloChip
+- `4000` — wireChipGroup
+- `4011` — wireAttrChipGroups
+- `4022` — wireRadioChipGroup
 
 ---
 
 ### CONFIG / STORAGE LOCALE — cfg, localStorage db, util data/valuta
-Righe 4043-4646
+Righe 4050-4831
 
-- `4043` — getCfg
-- `4044` — saveCfgL
-- `4045` — getUrl
-- `4046` — saveLocal
-- `4047` — loadLocal
-- `4059` — uid
-- `4077` — ymdLoc  (P141)
-- `4082` — today
-- `4090` — addDays
-- `4098` — fData
-- `4099` — fEur
-- `4101` — getLastSyncText
-- `4111` — getSyncColor
-- `4118` — aggiornaStatoSync
-- `4144` — setSyncStatus
-- `4600` — _registraTombstone
-- `4608` — _tombstoneAttivi
-- `4620` — _fondiTombstones
-- `4634` — _mergeTombstonesRemoti *(dal 24/7 legge il meta da `collections`, P74 1d)*
-- `4646` — _applicaTombstones
-- `4507` — _pazFetchMeta *(P74 1d — solo `collections`)*
-- `4528` — _collectionsUpsert *(P74 — scrittura primaria dei 4 meta-record dal cutover 1d)*
-- `4550` — _collectionsFetch *(P74 1d — lettura unica dei meta-record)*
-- `4573` — _analisiSangueUpsert *(P74 fase 2 — scrittura ombra analisi del sangue, 24/7)*
+- `4050` — getCfg
+- `4051` — saveCfgL
+- `4052` — getUrl
+- `4214` — saveLocal
+- `4231` — loadLocal
+- `4243` — uid
+- `4261` — ymdLoc  (P141)
+- `4266` — today
+- `4274` — addDays
+- `4282` — fData
+- `4283` — fEur
+- `4285` — getLastSyncText
+- `4295` — getSyncColor
+- `4302` — aggiornaStatoSync
+- `4329` — setSyncStatus
+- `4785` — _registraTombstone
+- `4793` — _tombstoneAttivi
+- `4805` — _fondiTombstones
+- `4819` — _mergeTombstonesRemoti *(dal 24/7 legge il meta da `collections`, P74 1d)*
+- `4831` — _applicaTombstones
+- `4692` — _pazFetchMeta *(P74 1d — solo `collections`)*
+- `4713` — _collectionsUpsert *(P74 — scrittura primaria dei 4 meta-record dal cutover 1d)*
+- `4735` — _collectionsFetch *(P74 1d — lettura unica dei meta-record)*
+- `4758` — _analisiSangueUpsert *(P74 fase 2 — scrittura ombra analisi del sangue, 24/7)*
 
 ---
 
 ### SYNC SUPABASE — push/pull ricette/pazienti, tombstones, conflitti (P69)
-Righe 4670-5182
+Righe 4855-5367
 
-- `4670` — supaHeaders
-- `4684` — pushRicetteSupabase
-- `4755` — pullRicetteSupabase
-- `4779` — delRicetteSupabase
-- `4791` — delPazienteSupabase
-- `4807` — pushToSheets
-- `4912` — pullFromSheets
-- `4997` — syncNow
-- `5016` — sincronizzaTutto
+- `4855` — supaHeaders
+- `4869` — pushRicetteSupabase
+- `4940` — pullRicetteSupabase
+- `4964` — delRicetteSupabase
+- `4976` — delPazienteSupabase
+- `4992` — pushToSheets
+- `5097` — pullFromSheets
+- `5182` — syncNow
+- `5201` — sincronizzaTutto
 - `4360` — stpSet
 - `4365` — stpMsg
-- `5152` — testConnSupabase
-- `5182` — _p68LogSaveAnonimo
+- `5337` — testConnSupabase
+- `5367` — _p68LogSaveAnonimo
 
 ---
 
 ### SYNC SUPABASE — save paziente, piani/cache piano, entrate, eventi
-Righe 5196-5722
+Righe 5381-5907
 
-- `5196` — save
-- `5214` — _pushRigaPerId
-- `5248` — _flushDirtyIds
-- `5331` — _p69LoadBaseline
-- `5334` — _p69StoreBaseline
-- `5337` — _p69SetBaseline
-- `5341` — _p69DropBaseline
-- `5345` — _p69SetBaselineFromRows
-- `5351` — _p69NomePaz
-- `5356` — _p69InList
-- `5364` — _p69RilevaConflitti
-- `5400` — _p69DialogoConflitti
+- `5381` — save
+- `5399` — _pushRigaPerId
+- `5433` — _flushDirtyIds
+- `5516` — _p69LoadBaseline
+- `5519` — _p69StoreBaseline
+- `5522` — _p69SetBaseline
+- `5526` — _p69DropBaseline
+- `5530` — _p69SetBaselineFromRows
+- `5536` — _p69NomePaz
+- `5541` — _p69InList
+- `5549` — _p69RilevaConflitti
+- `5585` — _p69DialogoConflitti
 - `4738` — chiudi
-- `5434` — _p69RisolviRicarica
-- `5466` — _p69EsportaLocali
-- `5479` — _p69RisolviSovrascrivi
-- `5492` — pushPianoSupabase
-- `5514` — pullPianiSupabase
-- `5530` — delPianoSupabase
-- `5546` — delPianiPazienteSupabase
-- `5558` — pushCachePianoSupabase
-- `5575` — caricaCachePianoSupabase
-- `5597` — pushEntrateSupabase
-- `5621` — pullEntrateSupabase
-- `5635` — delEntrataSupabase
-- `5643` — pushEntrataSupabase
-- `5654` — pushEventoSupabase
-- `5667` — pushEventiSupabase
-- `5691` — pullEventiSupabase
-- `5711` — delEventoSupabase
-- `5722` — _pianoCacheKey
+- `5619` — _p69RisolviRicarica
+- `5651` — _p69EsportaLocali
+- `5664` — _p69RisolviSovrascrivi
+- `5677` — pushPianoSupabase
+- `5699` — pullPianiSupabase
+- `5715` — delPianoSupabase
+- `5731` — delPianiPazienteSupabase
+- `5743` — pushCachePianoSupabase
+- `5760` — caricaCachePianoSupabase
+- `5782` — pushEntrateSupabase
+- `5806` — pullEntrateSupabase
+- `5820` — delEntrataSupabase
+- `5828` — pushEntrataSupabase
+- `5839` — pushEventoSupabase
+- `5852` — pushEventiSupabase
+- `5876` — pullEventiSupabase
+- `5896` — delEventoSupabase
+- `5907` — _pianoCacheKey
 
 ---
 
 ### UI GENERALE — config AI key, notifiche, navigazione (goTo/tab/modali)
-Righe 5753-5864
+Righe 5938-6049
 
-- `5753` — _salvaPianoCache
-- `5758` — _caricaPianoCache
-- `5764` — salvaCfg
-- `5765` — testConn
-- `5772` — testaAntKey
-- `5783` — initAntCard
-- `5786` — esporta
-- `5787` — importa
-- `5792` — goTo
-- `5808` — closeM
-- `5816` — ngChiudiModale
-- `5825` — ngChiudiPopupCoppia
-- `5829` — ngAggiungiX
-- `5840` — ngUpgradeModali
-- `5860` — mTab
-- `5861` — aggiornaEta
-- `5862` — toggleOrarioNote
-- `5863` — pdTab
-- `5864` — notif
+- `5938` — _salvaPianoCache
+- `5943` — _caricaPianoCache
+- `5949` — salvaCfg
+- `5950` — testConn
+- `5957` — testaAntKey
+- `5968` — initAntCard
+- `5971` — esporta
+- `5972` — importa
+- `5977` — goTo
+- `5993` — closeM
+- `6001` — ngChiudiModale
+- `6010` — ngChiudiPopupCoppia
+- `6014` — ngAggiungiX
+- `6025` — ngUpgradeModali
+- `6045` — mTab
+- `6046` — aggiornaEta
+- `6047` — toggleOrarioNote
+- `6048` — pdTab
+- `6049` — notif
 
 ---
 
 ### PAZIENTI — registro: lista/card/kanban, apertura, editing, salvataggio, routine
-Righe 5872-9353
+Righe 6057-9538
 
-- `5872` — getPazView
-- `5873` — setPazView
-- `5882` — _pazStatoPiano
-- `5890` — _pazUrgenzaControllo
-- `5905` — _pazBadgePrenotato  (P142)
-- `5912` — pazSegnaArrivato  (P142)
-- `5918` — _pazStatoTagHtml
-- `5935` — _pazAggiornaFiltroRegimi
-- `5943` — renderPaz
-- `6001` — _renderPazCard
-- `6026` — _renderPazLista
-- `6053` — _renderPazKanban
-- `6091` — openNuovoPaz
-- `6118` — editPaz
-- `6202` — REGOLE_SEMAFORO_ALIMENTI *(15 condizioni cliniche → grigi/celesti; globale dal 26/7 per essere verificabile dal test)*
-- `6649` — _SEM_COLORI_LEGACY / `6105` _SEM_COLORI_AUTO *(F9 — unico vocabolario dei colori automatici)*
-- `6654` — NOMI_CONDIZIONE_SEMAFORO *(etichette delle 15 condizioni, usate anche dal riquadro della scheda)*
-- `6676` — _semaforoCondizioniAttive *(le condizioni spuntate su un paziente)*
-- `6687` — _semaforoMigraPaziente *(F9 — toglie i colori legacy e ricalcola; idempotente)*
-- `6698` — _semaforoMigraTutti *(passata su tutti i pazienti in memoria, con conteggio)*
-- `6853` — applicaRegoloSemaforo *(dal 26/7 pulisce TUTTI e sei i colori automatici, non solo i suoi due)*
-- `6957` — trovaChiaveAlimento *(match esatto sul nome: se non trova, la regola è ignorata in silenzio — vedi test s2-regole-nomi-alimenti)*
-- `6981` — _pazNumOPrec *(F7 — campo assente = valore precedente, non azzeramento)*
-- `6993` — _pazPreservaCampi *(F5 — l'anagrafica non cancella i campi che il form non gestisce)*
-- `6999` — salvaPaz
-- `7149` — openPaz
-- `8737` — catalogoIntegratoriAttivi *(P148 — voci proponibili, esclude quelle ritirate)*
-- `8741` — integratorePerChiave *(P148)*
-- `8777` — _normEtichettaIntegr *(P148)*
-- `8785` — chiaveIntegratore *(P148 — etichetta storica → chiave stabile, regola 21)*
-- `8803` — migraEtichetteIntegratori *(P148 — {chiavi, liberi}: le sconosciute si conservano)*
-- `8872` — integratoriDaSuggerireInRoutine *(P148 — ponte Clinica→Routine: suggerimento, mai aggiunta automatica)*
-- `8888` — _suggerimentiDaClinicaHTML *(P148)*
-- `8904` — renderPdRoutine
+- `6057` — getPazView
+- `6058` — setPazView
+- `6067` — _pazStatoPiano
+- `6075` — _pazUrgenzaControllo
+- `6090` — _pazBadgePrenotato  (P142)
+- `6097` — pazSegnaArrivato  (P142)
+- `6103` — _pazStatoTagHtml
+- `6120` — _pazAggiornaFiltroRegimi
+- `6128` — renderPaz
+- `6186` — _renderPazCard
+- `6211` — _renderPazLista
+- `6238` — _renderPazKanban
+- `6276` — openNuovoPaz
+- `6303` — editPaz
+- `6387` — REGOLE_SEMAFORO_ALIMENTI *(15 condizioni cliniche → grigi/celesti; globale dal 26/7 per essere verificabile dal test)*
+- `6834` — _SEM_COLORI_LEGACY / `6105` _SEM_COLORI_AUTO *(F9 — unico vocabolario dei colori automatici)*
+- `6839` — NOMI_CONDIZIONE_SEMAFORO *(etichette delle 15 condizioni, usate anche dal riquadro della scheda)*
+- `6861` — _semaforoCondizioniAttive *(le condizioni spuntate su un paziente)*
+- `6872` — _semaforoMigraPaziente *(F9 — toglie i colori legacy e ricalcola; idempotente)*
+- `6883` — _semaforoMigraTutti *(passata su tutti i pazienti in memoria, con conteggio)*
+- `7038` — applicaRegoloSemaforo *(dal 26/7 pulisce TUTTI e sei i colori automatici, non solo i suoi due)*
+- `7142` — trovaChiaveAlimento *(match esatto sul nome: se non trova, la regola è ignorata in silenzio — vedi test s2-regole-nomi-alimenti)*
+- `7166` — _pazNumOPrec *(F7 — campo assente = valore precedente, non azzeramento)*
+- `7178` — _pazPreservaCampi *(F5 — l'anagrafica non cancella i campi che il form non gestisce)*
+- `7184` — salvaPaz
+- `7334` — openPaz
+- `8922` — catalogoIntegratoriAttivi *(P148 — voci proponibili, esclude quelle ritirate)*
+- `8926` — integratorePerChiave *(P148)*
+- `8962` — _normEtichettaIntegr *(P148)*
+- `8970` — chiaveIntegratore *(P148 — etichetta storica → chiave stabile, regola 21)*
+- `8988` — migraEtichetteIntegratori *(P148 — {chiavi, liberi}: le sconosciute si conservano)*
+- `9057` — integratoriDaSuggerireInRoutine *(P148 — ponte Clinica→Routine: suggerimento, mai aggiunta automatica)*
+- `9073` — _suggerimentiDaClinicaHTML *(P148)*
+- `9089` — renderPdRoutine
 - `6723` — cardHTML
-- `9073` — updateRoutineCampo
-- `9081` — suggerisciPastoEQuando
-- `9129` — pianoPiuRecenteDelPaziente *(P148 — piano più recente del paziente, già espanso)*
-- `9142` — _macroRegolaRoutine *(P148 — 'g' o 'c' secondo la regolaOrario del catalogo)*
-- `9150` — routineAmmetteAuto *(P148)*
-- `9155` — routineSlotDelGiorno *(P148 — pasto di una voce IN UN GIORNO; la scelta manuale vince sempre)*
-- `9166` — routineSlotPerGiornoNome *(P148 — stessa cosa per nome del giorno: è la forma usata dal PDF)*
-- `9178` — routineAssegnazionePerGiorni *(P148 — [{giorno, slot}] per la scheda Routine)*
-- `9191` — pesoAttualePaziente *(P148 — dall'InBody più recente, regola 10; mai congelato)*
-- `9200` — doseIntegratoreRisolta *(P148 — dose per peso dei BCAA; senza referto non inventa numeri)*
-- `9212` — filtroLibreria
-- `9221` — renderLibreriaGrid
-- `9242` — aggiungiDaLibreriaIdx
-- `9271` — openModalRoutine
-- `9278` — salvaRoutineVoce
-- `9303` — salvaRoutine
-- `9310` — mostraRoutinePopup
-- `9338` — removeRoutineVoce
-- `9353` — _renderAggiustamentiSection
+- `9258` — updateRoutineCampo
+- `9266` — suggerisciPastoEQuando
+- `9314` — pianoPiuRecenteDelPaziente *(P148 — piano più recente del paziente, già espanso)*
+- `9327` — _macroRegolaRoutine *(P148 — 'g' o 'c' secondo la regolaOrario del catalogo)*
+- `9335` — routineAmmetteAuto *(P148)*
+- `9340` — routineSlotDelGiorno *(P148 — pasto di una voce IN UN GIORNO; la scelta manuale vince sempre)*
+- `9351` — routineSlotPerGiornoNome *(P148 — stessa cosa per nome del giorno: è la forma usata dal PDF)*
+- `9363` — routineAssegnazionePerGiorni *(P148 — [{giorno, slot}] per la scheda Routine)*
+- `9376` — pesoAttualePaziente *(P148 — dall'InBody più recente, regola 10; mai congelato)*
+- `9385` — doseIntegratoreRisolta *(P148 — dose per peso dei BCAA; senza referto non inventa numeri)*
+- `9397` — filtroLibreria
+- `9406` — renderLibreriaGrid
+- `9427` — aggiungiDaLibreriaIdx
+- `9456` — openModalRoutine
+- `9463` — salvaRoutineVoce
+- `9488` — salvaRoutine
+- `9495` — mostraRoutinePopup
+- `9523` — removeRoutineVoce
+- `9538` — _renderAggiustamentiSection
 
 ---
 
 ### 📈 PERCORSO — timeline di periodizzazione (P115 Tappe 1-5 COMPLETE, 24 lug 2026)
 Righe 6021-6621 (numeri ESATTI al 24/7 notte, dopo la Tappa 5). ⚠️ Questo blocco (~600 righe) fa slittare tutti i numeri delle sezioni SUCCESSIVE a riga ~6020 rispetto all'ultima rigenerazione completa: per quelle sezioni fare grep di conferma. Rigenerazione completa alla prossima modifica strutturale.
 
-- `7195` — _PERCORSO_TIPI (const: tipi fase, colori, pct default)
-- `7202` — _percorsoGet *(normalizza p.percorso, scarta fasi invalide)*
-- `7226` — _percorsoIntervalli *(fasi consecutive → date concrete dal/al)*
-- `7240` — _percorsoFaseAt *(fase attiva a una data; dal incluso, al escluso)*
-- `7249` — _percorsoKcalFase *(pct → kcal indicative via calcolaTDEE)*
-- `7272` — _percorsoProiezione *(Tappa 2 — proiezione ibrida teorica/calibrata, cono, obiettivo a intervallo)*
-- `7330` — _percorsoDataBreve *(ISO → "12 set")*
-- `7347` — _percorsoSerieEnergia *(Tappa 3 — serie introito/TDEE stimato/TDEE osservato per la corsia energia)*
-- `7386` — _percorsoSerieMassaMagra *(Tappa 4 — solo InBody: punti {data,m,pg})*
-- `7405` — _percorsoConsuntivo *(Tappa 5 — legge p.consuntivo scritto da P50: aderenza, extra kcal, ritardo=extra÷7700, settimane perse; oggi sempre ok:false)*
-- `7447` — _PERCORSO_LAYERS_DEFAULT / _percorsoLayersState / _percorsoLayersGet *(Tappa 4 — stato interruttori, SOLO sessione, mai su p)*
-- `7452` — percorsoLayerToggle *(Tappa 4 — inverte un solo strato)*
-- `7458` — percorsoVistaPreset *(Tappa 4 — preset "tecnica"/"paziente")*
-- `7474` — _percorsoPaz *(e a seguire i mutatori percorsoInit/SetInizio/AddFase/UpdFase/DelFase/MoveFase)*
-- `7530` — _PERCORSO_MODELLI / _PERCORSO_GEN *(P122 T3 — 4 modelli + regole dei cicli)*
-- `7548` — _percorsoGeneraFasi *(P122 T3 — pura: dal traguardo alle fasi, ritmo = quello della proiezione)*
-- `7628` — _percorsoModelloSelectHtml
-- `7637` — percorsoGeneraDaModello *(propone; conferma prima di sostituire fasi esistenti)*
-- `7660` — _percorsoShiftGiorni *(pura: ancora = ultima pesata)*
-- `7670` — percorsoRiallinea *(⏩ trasla il piano, riprende dal giorno-fase dell'interruzione)*
-- `7697` — _TRG_TIPI / `6744` _TRG_COMPORTAMENTI *(P122 T4 — tipi di traguardo e libreria comportamenti)*
-- `7719` — _traguardiGet · `6761` _traguardoValoreAttuale *(valore corrente dai dati esistenti, null se manca)*
-- `7758` — _traguardoVerso *(auto: dedotto dalla partenza)* · `6803` _traguardoValuta · `6824` _traguardiValuta
-- `7799` — traguardoAdd · `6852` traguardoUpd · `6867` traguardoDel · `6873` traguardoSegna
-- `7857` — _COND_TIPI · `6897` _percorsoCondizione *(pura: la fase finisce per soglia — SOLO suggerimento)*
-- `7873` — percorsoSetCondizione · `6927` percorsoChiudiFase *(esito fotografato, riapribile)*
-- `7907` — _traguardiHtml *(blocco 🏁 in fondo alla scheda Percorso)*
-- `8005` — _percorsoVistaPaz / `7049` _percorsoVistaPazAttiva *(P122 T5 — modalità di sessione)*
-- `8012` — _percorsoVittorie *(pura: vittorie dall'inizio del percorso + flag ricomposizione)*
-- `8050` — _percorsoNascondiPeso *(in fase di massa il peso non si mostra al paziente)*
-- `8061` — _traguardoFaseCorrente *(traguardo della fase IN CORSO, non quello lontano)*
-- `8089` — _traguardoTestoPaziente *(righe in italiano semplice, riusate dal messaggio WhatsApp)*
-- `8122` — _vistaPazienteHtml *(i tre riquadri che guarda il paziente)*
-- `8202` — _percorsoChartSvg *(due corsie: peso + massa magra + cono proiezione sopra, striscia aderenza in mezzo (solo con dati P50), energia (kcal) sotto — tutto gated dagli interruttori)*
-- `8391` — renderPdPercorso *(scheda: badge fase, riga proiezione/obiettivo, riga Piano vs Realtà (solo con dati), toolbar interruttori, grafico, editor)*
+- `7380` — _PERCORSO_TIPI (const: tipi fase, colori, pct default)
+- `7387` — _percorsoGet *(normalizza p.percorso, scarta fasi invalide)*
+- `7411` — _percorsoIntervalli *(fasi consecutive → date concrete dal/al)*
+- `7425` — _percorsoFaseAt *(fase attiva a una data; dal incluso, al escluso)*
+- `7434` — _percorsoKcalFase *(pct → kcal indicative via calcolaTDEE)*
+- `7457` — _percorsoProiezione *(Tappa 2 — proiezione ibrida teorica/calibrata, cono, obiettivo a intervallo)*
+- `7515` — _percorsoDataBreve *(ISO → "12 set")*
+- `7532` — _percorsoSerieEnergia *(Tappa 3 — serie introito/TDEE stimato/TDEE osservato per la corsia energia)*
+- `7571` — _percorsoSerieMassaMagra *(Tappa 4 — solo InBody: punti {data,m,pg})*
+- `7590` — _percorsoConsuntivo *(Tappa 5 — legge p.consuntivo scritto da P50: aderenza, extra kcal, ritardo=extra÷7700, settimane perse; oggi sempre ok:false)*
+- `7632` — _PERCORSO_LAYERS_DEFAULT / _percorsoLayersState / _percorsoLayersGet *(Tappa 4 — stato interruttori, SOLO sessione, mai su p)*
+- `7637` — percorsoLayerToggle *(Tappa 4 — inverte un solo strato)*
+- `7643` — percorsoVistaPreset *(Tappa 4 — preset "tecnica"/"paziente")*
+- `7659` — _percorsoPaz *(e a seguire i mutatori percorsoInit/SetInizio/AddFase/UpdFase/DelFase/MoveFase)*
+- `7715` — _PERCORSO_MODELLI / _PERCORSO_GEN *(P122 T3 — 4 modelli + regole dei cicli)*
+- `7733` — _percorsoGeneraFasi *(P122 T3 — pura: dal traguardo alle fasi, ritmo = quello della proiezione)*
+- `7813` — _percorsoModelloSelectHtml
+- `7822` — percorsoGeneraDaModello *(propone; conferma prima di sostituire fasi esistenti)*
+- `7845` — _percorsoShiftGiorni *(pura: ancora = ultima pesata)*
+- `7855` — percorsoRiallinea *(⏩ trasla il piano, riprende dal giorno-fase dell'interruzione)*
+- `7882` — _TRG_TIPI / `6744` _TRG_COMPORTAMENTI *(P122 T4 — tipi di traguardo e libreria comportamenti)*
+- `7904` — _traguardiGet · `6761` _traguardoValoreAttuale *(valore corrente dai dati esistenti, null se manca)*
+- `7943` — _traguardoVerso *(auto: dedotto dalla partenza)* · `6803` _traguardoValuta · `6824` _traguardiValuta
+- `7984` — traguardoAdd · `6852` traguardoUpd · `6867` traguardoDel · `6873` traguardoSegna
+- `8042` — _COND_TIPI · `6897` _percorsoCondizione *(pura: la fase finisce per soglia — SOLO suggerimento)*
+- `8058` — percorsoSetCondizione · `6927` percorsoChiudiFase *(esito fotografato, riapribile)*
+- `8092` — _traguardiHtml *(blocco 🏁 in fondo alla scheda Percorso)*
+- `8190` — _percorsoVistaPaz / `7049` _percorsoVistaPazAttiva *(P122 T5 — modalità di sessione)*
+- `8197` — _percorsoVittorie *(pura: vittorie dall'inizio del percorso + flag ricomposizione)*
+- `8235` — _percorsoNascondiPeso *(in fase di massa il peso non si mostra al paziente)*
+- `8246` — _traguardoFaseCorrente *(traguardo della fase IN CORSO, non quello lontano)*
+- `8274` — _traguardoTestoPaziente *(righe in italiano semplice, riusate dal messaggio WhatsApp)*
+- `8307` — _vistaPazienteHtml *(i tre riquadri che guarda il paziente)*
+- `8387` — _percorsoChartSvg *(due corsie: peso + massa magra + cono proiezione sopra, striscia aderenza in mezzo (solo con dati P50), energia (kcal) sotto — tutto gated dagli interruttori)*
+- `8576` — renderPdPercorso *(scheda: badge fase, riga proiezione/obiettivo, riga Piano vs Realtà (solo con dati), toolbar interruttori, grafico, editor)*
 
 *(Tappa 2 tocca anche `calcolaMacros`: box obiettivo con intervallo al posto della data secca.)*
 
 ---
 
 ### PAZIENTI — aggiustamenti terapia, note cliniche, semaforo alimentare (auto+legacy)
-Righe 9438-9609
+Righe 9623-9794
 
-- `9438` — salvaAggiustamento
-- `9471` — eliminaAggiustamento
-- `9480` — renderPdNote
-- `9515` — salvaNotaClinica
-- `9530` — deleteNota
-- `9539` — saveNote
-- `9559` — resetSemaforoAuto *(F9 — pulsante 🔄 Ricalcola: pulisce gli automatici e rifà col sistema valido; il motore LEGACY non esiste più)*
-- `9609` — costruisciContestoPaziente
+- `9623` — salvaAggiustamento
+- `9656` — eliminaAggiustamento
+- `9665` — renderPdNote
+- `9700` — salvaNotaClinica
+- `9715` — deleteNota
+- `9724` — saveNote
+- `9744` — resetSemaforoAuto *(F9 — pulsante 🔄 Ricalcola: pulisce gli automatici e rifà col sistema valido; il motore LEGACY non esiste più)*
+- `9794` — costruisciContestoPaziente
 
 ---
 
 ### AI/FX — contesto paziente per prompt, ragionamento clinico automatico (avviaFX)
-Righe 9850-10048
+Righe 10035-10233
 
-- `9850` — avviaFX
-- `9878` — avviaAnalisi
-- `9895` — _renderFlussoPanel
-- `9939` — _riepEsc
-- `9943` — _riepNum
-- `9949` — _riepDelta
-- `9957` — _riepDataSig
-- `9975` — _riepParseFX
+- `10035` — avviaFX
+- `10063` — avviaAnalisi
+- `10080` — _renderFlussoPanel
+- `10124` — _riepEsc
+- `10128` — _riepNum
+- `10134` — _riepDelta
+- `10142` — _riepDataSig
+- `10160` — _riepParseFX
 - `8087` — clean
-- `9989` — _riepAggiornaFX
-- `10015` — _riepToggleDomandaDefault
-- `10027` — _riepAddDomanda
-- `10040` — _riepRemoveDomanda
-- `10048` — renderPdRiepilogo
+- `10174` — _riepAggiornaFX
+- `10200` — _riepToggleDomandaDefault
+- `10212` — _riepAddDomanda
+- `10225` — _riepRemoveDomanda
+- `10233` — renderPdRiepilogo
 
 ---
 
 ### AI/FX — riepilogo paziente, ragionamento esteso, timeline, anamnesi
-Righe 10260-10503
+Righe 10445-10688
 
 - `8218` — dCol
 - `8336` — card
-- `10260` — renderPdRagionamento
-- `10348` — inviaMessaggioRag
-- `10366` — concludiERiassumi
-- `10380` — salvaRagionamento
-- `10401` — apriGeneratoreDaRag
-- `10409` — nuovaSessioneRag
-- `10415` — cancellaSavedRag
-- `10425` — renderPazTimeline
-- `10462` — renderPdAnamnesi
-- `10503` — renderPdAlimenti
+- `10445` — renderPdRagionamento
+- `10533` — inviaMessaggioRag
+- `10551` — concludiERiassumi
+- `10565` — salvaRagionamento
+- `10586` — apriGeneratoreDaRag
+- `10594` — nuovaSessioneRag
+- `10600` — cancellaSavedRag
+- `10610` — renderPazTimeline
+- `10647` — renderPdAnamnesi
+- `10688` — renderPdAlimenti
 
 ---
 
 ### ANALISI DEL SANGUE — UI scheda paziente, diff import PDF, calcoli pannello, gruppi clinici
-Righe 12472-13607
+Righe 12657-13792
 
-- `12472` — _anNorm *(P125 — testo confrontabile: minuscole, niente accenti)*
-- `12478` — _anCorrisponde *(P125 — ricerca per parole-prefisso: "vit d" trova "Vitamina D")*
-- `12484` — filtraAnalisi *(P125 — filtro dal vivo delle 119 voci)*
-- `12518` — pulisciRicercaAnalisi
-- `12524` — renderPdAnalisi
-- `12580` — toggleAnalisiSection
-- `12729` — loadAnalisiSanguePDF
-- `12616` — _impPdfConfigurata
-- `12617` — _impPdfLib
-- `12627` — _impPdfApri
-- `12640` — _impPdfPagina *(P124b — una pagina del PDF → immagine, con la rotazione RILEVATA, non quella dichiarata dal file)*
-- `12661` — _impRuotaImmagine
-- `12686` — _impRilevaRotazione *(P124b — chiamata piccola: di quanti gradi va girata la pagina)*
-- `12705` — _impPromptPagina *(P124b — prompt di UNA pagina, con l'impronta della riga: valore+unità+riferimento)*
-- `12904` — _impNormalizzaNumero *(P124 — numero all'italiana → punto decimale, conversione fatta dall'app e non dall'AI)*
-- `12915` — _impNumeri
-- `12923` — _impSembraIntervallo
-- `12931` — _impUgualeAlRange
-- `12940` — _impLimitiStd
-- `12961` — _impFuoriScala
-- `12970` — _impCorrezioneVirgola
-- `12982` — _impTestoLimiti
-- `13003` — _impRifPlausibile *(P124b — un "riferimento" che è un'unità di misura = riga disallineata)*
-- `13016` — _impUnitaCanonica
-- `13038` — _impStessaGrandezza *(P124b — stesso tipo di misura a meno del prefisso: nanomoli/micromoli/millimoli)*
-- `13055` — _impUnitaCompatibili
-- `13066` — _impControllaValore *(P124 — i controlli anti-errore su un valore estratto)*
-- `13130` — mostraDiffAnalisi *(P124 — colonna Estratto modificabile + righe sospette deselezionate)*
-- `13320` — _calcoloIncluso
-- `13326` — toggleCalcoloIncluso
-- `13348` — _renderCalcoliPannello
-- `13389` — toggleGlossario
-- `13394` — updateAnalisi
-- `13453` — salvaAnalisi
-- `13466` — applicaGruppoClinico
-- `13495` — renderBoxGruppiCliniciSuggeriti
-- `13527` — suggerisciGruppiClinici
-- `13607` — renderMemoriaInbody
+- `12657` — _anNorm *(P125 — testo confrontabile: minuscole, niente accenti)*
+- `12663` — _anCorrisponde *(P125 — ricerca per parole-prefisso: "vit d" trova "Vitamina D")*
+- `12669` — filtraAnalisi *(P125 — filtro dal vivo delle 119 voci)*
+- `12703` — pulisciRicercaAnalisi
+- `12709` — renderPdAnalisi
+- `12765` — toggleAnalisiSection
+- `12914` — loadAnalisiSanguePDF
+- `12801` — _impPdfConfigurata
+- `12802` — _impPdfLib
+- `12812` — _impPdfApri
+- `12825` — _impPdfPagina *(P124b — una pagina del PDF → immagine, con la rotazione RILEVATA, non quella dichiarata dal file)*
+- `12846` — _impRuotaImmagine
+- `12871` — _impRilevaRotazione *(P124b — chiamata piccola: di quanti gradi va girata la pagina)*
+- `12890` — _impPromptPagina *(P124b — prompt di UNA pagina, con l'impronta della riga: valore+unità+riferimento)*
+- `13089` — _impNormalizzaNumero *(P124 — numero all'italiana → punto decimale, conversione fatta dall'app e non dall'AI)*
+- `13100` — _impNumeri
+- `13108` — _impSembraIntervallo
+- `13116` — _impUgualeAlRange
+- `13125` — _impLimitiStd
+- `13146` — _impFuoriScala
+- `13155` — _impCorrezioneVirgola
+- `13167` — _impTestoLimiti
+- `13188` — _impRifPlausibile *(P124b — un "riferimento" che è un'unità di misura = riga disallineata)*
+- `13201` — _impUnitaCanonica
+- `13223` — _impStessaGrandezza *(P124b — stesso tipo di misura a meno del prefisso: nanomoli/micromoli/millimoli)*
+- `13240` — _impUnitaCompatibili
+- `13251` — _impControllaValore *(P124 — i controlli anti-errore su un valore estratto)*
+- `13315` — mostraDiffAnalisi *(P124 — colonna Estratto modificabile + righe sospette deselezionate)*
+- `13505` — _calcoloIncluso
+- `13511` — toggleCalcoloIncluso
+- `13533` — _renderCalcoliPannello
+- `13574` — toggleGlossario
+- `13579` — updateAnalisi
+- `13638` — salvaAnalisi
+- `13651` — applicaGruppoClinico
+- `13680` — renderBoxGruppiCliniciSuggeriti
+- `13712` — suggerisciGruppiClinici
+- `13792` — renderMemoriaInbody
 
 ---
 ### RICHIESTA ANALISI DEL SANGUE — foglio per il medico curante (P116)
 Righe 8602-9176 — catalogo voci, regole di preselezione, modale checklist, PDF, invio.
 
-- `10633` — _richVal
-- `10640` — _richBmi
-- `10645` — _richPat
-- `10651` — _richNum
-- `10696` — _richPreselezione
-- `10712` — richLeggiIntestazione
-- `10716` — richSalvaIntestazione
-- `10725` — apriRichiestaAnalisi
-- `10745` — _richModaleHtml
-- `10821` — _richEsc
-- `10823` — _richMotivoCambia
-- `10829` — _richToggleSez
-- `10835` — _richAggiornaConteggi
-- `10843` — _richMotivoCorrente
-- `10853` — _richSelezione
-- `10868` — _richTxt
-- `10874` — _richCostruisciPDF
+- `10818` — _richVal
+- `10825` — _richBmi
+- `10830` — _richPat
+- `10836` — _richNum
+- `10881` — _richPreselezione
+- `10897` — richLeggiIntestazione
+- `10901` — richSalvaIntestazione
+- `10910` — apriRichiestaAnalisi
+- `10930` — _richModaleHtml
+- `11006` — _richEsc
+- `11008` — _richMotivoCambia
+- `11014` — _richToggleSez
+- `11020` — _richAggiornaConteggi
+- `11028` — _richMotivoCorrente
+- `11038` — _richSelezione
+- `11053` — _richTxt
+- `11059` — _richCostruisciPDF
 - `8969` — nuovaPagina
 - `8970` — spazio
-- `10970` — _richNomeFile
-- `10975` — _richPrepara
-- `10988` — _richRegistra
-- `10993` — _richStato
-- `10995` — richScaricaPDF
-- `11044` — _richUpload
-- `11046` — _richWaUrl
-- `11053` — _richTestoWa
-- `11067` — richInviaWhatsApp
-- `11107` — richCopiaLink
-- `11128` — _richStoricoHtml
+- `11155` — _richNomeFile
+- `11160` — _richPrepara
+- `11173` — _richRegistra
+- `11178` — _richStato
+- `11180` — richScaricaPDF
+- `11229` — _richUpload
+- `11231` — _richWaUrl
+- `11238` — _richTestoWa
+- `11252` — richInviaWhatsApp
+- `11292` — richCopiaLink
+- `11313` — _richStoricoHtml
 
 ---
 ### REFERTI DEL SANGUE DATATI — storico nel tempo (P118 tappa 1)
 Righe 9194-9387 — migrazione, ordinamento, quadro attuale derivato, barra di selezione.
 
-- `12249` — _refertoNuovoId
-- `12252` — _refertoOggi
-- `12256` — _refertoDataIt
-- `12262` — _refertoConteggio
-- `12276` — _refertiMigra
-- `12303` — _refertiOrdinati
-- `12314` — _refertoPiuRecente
-- `12319` — _refertoInVista
-- `12337` — _refertiApplica
-- `12350` — _refertoCrea
-- `12369` — refertoCambiaVista
-- `12375` — refertoCambiaData
-- `12387` — refertoNuovo
-- `12395` — refertoDuplica
-- `12404` — refertoElimina
-- `12419` — _refertiBarraHtml
+- `12434` — _refertoNuovoId
+- `12437` — _refertoOggi
+- `12441` — _refertoDataIt
+- `12447` — _refertoConteggio
+- `12461` — _refertiMigra
+- `12488` — _refertiOrdinati
+- `12499` — _refertoPiuRecente
+- `12504` — _refertoInVista
+- `12522` — _refertiApplica
+- `12535` — _refertoCrea
+- `12554` — refertoCambiaVista
+- `12560` — refertoCambiaData
+- `12572` — refertoNuovo
+- `12580` — refertoDuplica
+- `12589` — refertoElimina
+- `12604` — _refertiBarraHtml
 
 ---
 
 ### RANGE DI RIFERIMENTO — tabella 119 voci + lettura dal referto (P118 tappa 2)
 Righe 9367+ — RANGE_STD, formattazione intervalli, riga sotto ogni valore.
 
-- `11862` — _rangeNum
-- `11868` — _rangeTestoDa
-- `11887` — _rangeCoppia
-- `11897` — _rangeHtml
+- `12047` — _rangeNum
+- `12053` — _rangeTestoDa
+- `12072` — _rangeCoppia
+- `12082` — _rangeHtml
 
 ---
 ### ANDAMENTO NEL TEMPO — tracciato, variazione, grafico grande (P118 tappa 3)
 Righe 9441-9745 — serie storica, regola del colore, sparkline, pannello in fondo.
 
-- `11939` — _andLimiti
-- `11960` — _andParseRangeLab
-- `11973` — _andDistanza
-- `11980` — _andValutazione
-- `11993` — _andSerie
-- `12007` — _andNum
-- `12011` — _andDataBreve
-- `12016` — _andMeseAnno
-- `12024` — _andDominio
-- `12038` — _andColore
-- `12051` — _andSparkHtml
-- `12077` — _andRigaHtml
-- `12099` — _andEsamiSeguibili
-- `12107` — andScegliEsame
-- `12113` — _andPannelloHtml
-- `12166` — _andGraficoGrande
-- `12217` — _andPasso
+- `12124` — _andLimiti
+- `12145` — _andParseRangeLab
+- `12158` — _andDistanza
+- `12165` — _andValutazione
+- `12178` — _andSerie
+- `12192` — _andNum
+- `12196` — _andDataBreve
+- `12201` — _andMeseAnno
+- `12209` — _andDominio
+- `12223` — _andColore
+- `12236` — _andSparkHtml
+- `12262` — _andRigaHtml
+- `12284` — _andEsamiSeguibili
+- `12292` — andScegliEsame
+- `12298` — _andPannelloHtml
+- `12351` — _andGraficoGrande
+- `12402` — _andPasso
 
 ---
 
 
 ### COMPOSIZIONE CORPOREA — memoria InBody, pesi intermedi, silhouette segmentale
-Righe 13657-15524
+Righe 13842-15709
 
-- `13657` — _ibFmtBreve
-- `14119` — _renderPesiIntermediSection
-- `14234` — aggiungiPesoIntermedio
-- `14250` — eliminaPesoIntermedio
-- `14260` — _ibSilhouetteSegmentale
+- `13842` — _ibFmtBreve
+- `14304` — _renderPesiIntermediSection
+- `14419` — aggiungiPesoIntermedio
+- `14435` — eliminaPesoIntermedio
+- `14445` — _ibSilhouetteSegmentale
 - `10686` — pct
 - `10692` — colMagra
 - `10698` — colGrassa
 - `10706` — colTroncoGrassa
-- `15524` — renderPdInbody
+- `15709` — renderPdInbody
 
 ---
 
 ### COMPOSIZIONE CORPOREA — render scheda InBody paziente
-Righe 15832-15832
+Righe 16017-16017
 
-- `15832` — renderPdMacros
+- `16017` — renderPdMacros
 
 ---
 
 ### MOTORE TDEE — render scheda macros, calcolo MET/NEAT/TEF, ciclizzazione, storico TDEE
-Righe 16234-19434
+Righe 16419-19619
 
-- `16234` — aggiornaLabelMacros
-- `16252` — calcolaMacros
-- `16393` — applicaSchema
-- `16428` — _TRAGUARDO_SOGLIE *(P122 — soglie grasso essenziale per sesso)*
-- `16434` — _traguardoSoglie *(null se il sesso manca: nessun ripiego)*
-- `16456` — _misuraDaReferto *(P127 — UN referto letto con le regole del traguardo: usata anche dalla verifica al controllo)*
-- `16489` — _traguardoMisura *(InBody piu' recente · %grasso SEMPRE derivata dalla magra · rileva referti incoerenti)*
-- `16500` — _traguardoModoDaCategoria *(dimagrimento vs ricomposizione, dalla categoria della Tappa 2)*
-- `16518` — calcolaTraguardoComposizione *(due scenari, fascia, avvisi · dal 26/7 modo dimagrimento|ricomposizione)*
-- `16631` — _traguardoGet *(normalizza p.obiettivoPercorso)*
-- `16645` — _traguardoScrivi *(UNICO punto di scrittura: clinico + storico + specchio pesoTarget)*
-- `16701` — _OB_CATEGORIE *(P122 T2 — categorie dell'obiettivo del paziente)*
-- `16715` — _obiettivoPazienteDaForm *(P122 T2 — form → obiettivoPercorso.paziente, no-op senza markup)*
-- `16747` — _traguardoConfrontoAspettativa *(pura · dal 26/7 riconosce le direzioni opposte guardando il peso attuale)*
-- `16780` — _traguardoVocePazienteHtml *(riga "La voce del paziente" nel pannello 🎯)*
-- `16822` — _STRADE_DEFAULT *(P123 — le tre velocità standard: −10/−15/−20%)*
-- `16830` — _traguardoGrassoDaTogliere *(pura: i kg di grasso, quasi indipendenti dal muscolo previsto)*
-- `16841` — _stradaCalcola *(kcal, ritmo sul grasso, settimane, data, guardrail)*
-- `16868` — _stradaAllaScadenza *(dove sarà alla data che conta per il paziente)*
-- `16883` — _stradeVerso *(le strade complete + percentuale libera)*
-- `16930` — _VC_TOLLERANZA_PCT / _VC_GIORNI_MIN / _VC_GIORNI_MIN_RITARO / _VC_COPERTURA_MIN_PCT / _VC_MAGRA_PRUDENZA_GG *(P127 — soglie cliniche della verifica)*
-- `16940` — _mediaSlotPrescritta *(media pesata sui giorni di un campo dello storico target; la usa anche _kcalMediaPrescrittaOss)*
-- `16960` — _vcDeficitSlot *(deficit di uno slot: campo offset o kcal−tdee per gli slot vecchi)*
-- `16968` — _vcTratto *(P127 — cosa è cambiato fra due referti, previsto vs reale, TDEE misurato)*
-- `17022` — _vcTraguardoSalvato *(traguardo ricostruito dal salvato, per la scheda Percorso)*
-- `17032` — _verificaControllo *(P127 — motore puro: tratto recente, quadro dall'inizio, residuo al ritmo reale)*
-- `17070` — _verificaControlloHtml *(blocco 🔎, unica fonte per pannello 🎯 e scheda Percorso; azioni solo dove c'è il campo kcal)*
-- `17162` — _vcRitara *(scrive le kcal ritarate nel campo regime: propone, non salva)*
-- `17180` — _stradeHtml *(blocco 🛣, nascosto in chetogenica)* · `13350` _stradaPctExtra
-- `17311` — _stradaUsa *(imposta il regime e propone di riscrivere le fasi)*
-- `17335` — _traguardoPanelHtml *(guscio statico: selettore modo + campo pertinente + avviso referto incoerente)*
-- `17397` — _traguardoAnteprima *(ridisegna solo #trg-out: niente perdita di focus)*
-- `17535` — _traguardoAllineaManuale *(registra come revisione il traguardo scritto a mano)*
-- `17550` — _traguardoUsa *(applica lo scenario scelto, salva, ridisegna)*
-- `17575` — _renderRifPesoBox
-- `17630` — _usaRifPeso
-- `17634` — _aggiornaRifPesoTarget
-- `17637` — _aggiornaRegimeSlider
-- `18298` — _presetRegime
-- `18302` — _initRegimeSliderDaPaziente
+- `16419` — aggiornaLabelMacros
+- `16437` — calcolaMacros
+- `16578` — applicaSchema
+- `16613` — _TRAGUARDO_SOGLIE *(P122 — soglie grasso essenziale per sesso)*
+- `16619` — _traguardoSoglie *(null se il sesso manca: nessun ripiego)*
+- `16641` — _misuraDaReferto *(P127 — UN referto letto con le regole del traguardo: usata anche dalla verifica al controllo)*
+- `16674` — _traguardoMisura *(InBody piu' recente · %grasso SEMPRE derivata dalla magra · rileva referti incoerenti)*
+- `16685` — _traguardoModoDaCategoria *(dimagrimento vs ricomposizione, dalla categoria della Tappa 2)*
+- `16703` — calcolaTraguardoComposizione *(due scenari, fascia, avvisi · dal 26/7 modo dimagrimento|ricomposizione)*
+- `16816` — _traguardoGet *(normalizza p.obiettivoPercorso)*
+- `16830` — _traguardoScrivi *(UNICO punto di scrittura: clinico + storico + specchio pesoTarget)*
+- `16886` — _OB_CATEGORIE *(P122 T2 — categorie dell'obiettivo del paziente)*
+- `16900` — _obiettivoPazienteDaForm *(P122 T2 — form → obiettivoPercorso.paziente, no-op senza markup)*
+- `16932` — _traguardoConfrontoAspettativa *(pura · dal 26/7 riconosce le direzioni opposte guardando il peso attuale)*
+- `16965` — _traguardoVocePazienteHtml *(riga "La voce del paziente" nel pannello 🎯)*
+- `17007` — _STRADE_DEFAULT *(P123 — le tre velocità standard: −10/−15/−20%)*
+- `17015` — _traguardoGrassoDaTogliere *(pura: i kg di grasso, quasi indipendenti dal muscolo previsto)*
+- `17026` — _stradaCalcola *(kcal, ritmo sul grasso, settimane, data, guardrail)*
+- `17053` — _stradaAllaScadenza *(dove sarà alla data che conta per il paziente)*
+- `17068` — _stradeVerso *(le strade complete + percentuale libera)*
+- `17115` — _VC_TOLLERANZA_PCT / _VC_GIORNI_MIN / _VC_GIORNI_MIN_RITARO / _VC_COPERTURA_MIN_PCT / _VC_MAGRA_PRUDENZA_GG *(P127 — soglie cliniche della verifica)*
+- `17125` — _mediaSlotPrescritta *(media pesata sui giorni di un campo dello storico target; la usa anche _kcalMediaPrescrittaOss)*
+- `17145` — _vcDeficitSlot *(deficit di uno slot: campo offset o kcal−tdee per gli slot vecchi)*
+- `17153` — _vcTratto *(P127 — cosa è cambiato fra due referti, previsto vs reale, TDEE misurato)*
+- `17207` — _vcTraguardoSalvato *(traguardo ricostruito dal salvato, per la scheda Percorso)*
+- `17217` — _verificaControllo *(P127 — motore puro: tratto recente, quadro dall'inizio, residuo al ritmo reale)*
+- `17255` — _verificaControlloHtml *(blocco 🔎, unica fonte per pannello 🎯 e scheda Percorso; azioni solo dove c'è il campo kcal)*
+- `17347` — _vcRitara *(scrive le kcal ritarate nel campo regime: propone, non salva)*
+- `17365` — _stradeHtml *(blocco 🛣, nascosto in chetogenica)* · `13350` _stradaPctExtra
+- `17496` — _stradaUsa *(imposta il regime e propone di riscrivere le fasi)*
+- `17520` — _traguardoPanelHtml *(guscio statico: selettore modo + campo pertinente + avviso referto incoerente)*
+- `17582` — _traguardoAnteprima *(ridisegna solo #trg-out: niente perdita di focus)*
+- `17720` — _traguardoAllineaManuale *(registra come revisione il traguardo scritto a mano)*
+- `17735` — _traguardoUsa *(applica lo scenario scelto, salva, ridisegna)*
+- `17760` — _renderRifPesoBox
+- `17815` — _usaRifPeso
+- `17819` — _aggiornaRifPesoTarget
+- `17822` — _aggiornaRegimeSlider
+- `18483` — _presetRegime
+- `18487` — _initRegimeSliderDaPaziente
 - `16633` — ricalcolaLAF
-- `18480` — renderStoricoTDEE
-- `18522` — attivaSlotTDEE
-- `18539` — eliminaSlotTDEE
-- `18552` — _toggleCiclizzazione
-- `18558` — _aggiornaAnteprimaCiclizzazione
-- `18576` — salvaCalcoloMacros
-- `18891` — _metAllenamento
-- `19130` — _neatFrazione
-- `19249` — _larnLafStileVita
-- `19266` — _regimeOffset
-- `19276` — _componiRegimeText
-- `19309` — _mifflinBMR *(P114 passo 7 — MB teorico Mifflin-St Jeor)*
-- `19321` — _crossCheckMifflin *(P114 passo 7 — confronto MB InBody vs Mifflin, bandierina >15%)*
-- `19328` — calcolaTDEE *(dal 24/7 restituisce anche `crossCheck`, P114 passo 7)*
-- `19434` — renderPianoPage
+- `18665` — renderStoricoTDEE
+- `18707` — attivaSlotTDEE
+- `18724` — eliminaSlotTDEE
+- `18737` — _toggleCiclizzazione
+- `18743` — _aggiornaAnteprimaCiclizzazione
+- `18761` — salvaCalcoloMacros
+- `19076` — _metAllenamento
+- `19315` — _neatFrazione
+- `19434` — _larnLafStileVita
+- `19451` — _regimeOffset
+- `19461` — _componiRegimeText
+- `19494` — _mifflinBMR *(P114 passo 7 — MB teorico Mifflin-St Jeor)*
+- `19506` — _crossCheckMifflin *(P114 passo 7 — confronto MB InBody vs Mifflin, bandierina >15%)*
+- `19513` — calcolaTDEE *(dal 24/7 restituisce anche `crossCheck`, P114 passo 7)*
+- `19619` — renderPianoPage
 
 ---
 
 ### GENERATORE PIANI — validatore clinico (regola 75/20/5, validaPiano, override, gate export)
-Righe 19452-19919
+Righe 19637-20104
 
-- `19452` — renderTargetBadge
+- `19637` — renderTargetBadge
 - `17819` — verificaRegola_75_20_5
 - `17856` — renderBadge75_20_5
-- `19597` — _validaNorm
-- `19600` — _validaMatchTermine
-- `19608` — _validaCostruisciListe
+- `19782` — _validaNorm
+- `19785` — _validaMatchTermine
+- `19793` — _validaCostruisciListe
 - `13276` — addA
 - `13277` — addR
 - `13278` — addE
-- `19659` — _validaTesto
-- `19680` — validaPiano
-- `19754` — _validaFirmaBlocchi
-- `19761` — renderBadgeValidatore
-- `19807` — _validaVaiAlGiorno
-- `19824` — apriPannelloValidatore
+- `19844` — _validaTesto
+- `19865` — validaPiano
+- `19939` — _validaFirmaBlocchi
+- `19946` — renderBadgeValidatore
+- `19992` — _validaVaiAlGiorno
+- `20009` — apriPannelloValidatore
 - `13472` — esc
-- `19881` — _validaEseguiOverride
-- `19904` — validaGateExport
-- `19919` — renderRiepilogoSettimana
+- `20066` — _validaEseguiOverride
+- `20089` — validaGateExport
+- `20104` — renderRiepilogoSettimana
 
 ---
 
 ### GENERATORE PIANI — riepilogo settimana, rendering piano con tab, template
-Righe 20052-20698
+Righe 20237-20883
 
 - `13570` — abbr
 - `13575` — isSab
@@ -653,286 +653,286 @@ Righe 20052-20698
 - `13652` — barRow
 - `13673` — getTabContent
 - `13677` — tabBtn
-- `20052` — pianoPazSelezionato
-- `20199` — renderPianoConPillTabs
+- `20237` — pianoPazSelezionato
+- `20384` — renderPianoConPillTabs
 - `13846` — _renderGiornoGen
 - `13890` — _dc
 - `13891` — _dd
 - `13898` — rowG
-- `20451` — renderPanelMacrosGiorno
-- `20594` — pmgCambiaGrammi
-- `20621` — riapriPiano
-- `20659` — _montaPianoCorrente
-- `20698` — pushTemplateSupabase
+- `20636` — renderPanelMacrosGiorno
+- `20779` — pmgCambiaGrammi
+- `20806` — riapriPiano
+- `20844` — _montaPianoCorrente
+- `20883` — pushTemplateSupabase
 
 ---
 
 ### TEMPLATE PIANI — CRUD template, conflitti alimenti esclusi/allergie
-Righe 20708-21182
+Righe 20893-21367
 
-- `20708` — pullTemplateSupabase
-- `20719` — delTemplateSupabase
-- `20728` — _promptTemplateNome
-- `20753` — _creaTemplateDaJSON
-- `20776` — salvaComeTemplate
-- `20787` — salvaComeTemplateDaPiano
-- `20796` — _normNomeAlim
-- `20797` — _escRegAlim
-- `20798` — _raccogliAlimentiDaPiano
-- `20809` — _alimentiEsclusiPaziente
-- `20821` — _trovaConflittiTemplate
-- `20839` — _mostraAvvisoConflitti
-- `20863` — applicaTemplate
-- `20881` — apriPickerTemplate
-- `20909` — _pickPaziente
-- `20933` — applicaTemplatePick
-- `20937` — rinominaTemplate
-- `20948` — eliminaTemplate
-- `20958` — renderLibreriaTemplate
-- `20987` — renderStoricoPiani
-- `21046` — eliminaPiano
-- `21062` — _getActiveMacrosTarget
-- `21086` — getTargetAttivi
-- `21123` — calcolaTargetsCiclizzazione
-- `21149` — _setupPianoTargets
-- `21173` — getStagioneCorrente
-- `21182` — costruisciPrompt
+- `20893` — pullTemplateSupabase
+- `20904` — delTemplateSupabase
+- `20913` — _promptTemplateNome
+- `20938` — _creaTemplateDaJSON
+- `20961` — salvaComeTemplate
+- `20972` — salvaComeTemplateDaPiano
+- `20981` — _normNomeAlim
+- `20982` — _escRegAlim
+- `20983` — _raccogliAlimentiDaPiano
+- `20994` — _alimentiEsclusiPaziente
+- `21006` — _trovaConflittiTemplate
+- `21024` — _mostraAvvisoConflitti
+- `21048` — applicaTemplate
+- `21066` — apriPickerTemplate
+- `21094` — _pickPaziente
+- `21118` — applicaTemplatePick
+- `21122` — rinominaTemplate
+- `21133` — eliminaTemplate
+- `21143` — renderLibreriaTemplate
+- `21172` — renderStoricoPiani
+- `21231` — eliminaPiano
+- `21247` — _getActiveMacrosTarget
+- `21271` — getTargetAttivi
+- `21308` — calcolaTargetsCiclizzazione
+- `21334` — _setupPianoTargets
+- `21358` — getStagioneCorrente
+- `21367` — costruisciPrompt
 
 ---
 
 ### GENERATORE PIANI — costruzione prompt AI (costruisciPrompt)
-Righe 21653-21653
+Righe 21838-21838
 
 - `14882` — _ricSlots
 - `14958` — _ricPescaBilanciata *(P119 — pescata bilanciata dell'ispirazione, annidata in costruisciPrompt)*
-- `21653` — toggleRegolePiano
+- `21838` — toggleRegolePiano
 
 ---
 
 ### REGOLE PIANO / MODELLI ROTAZIONE — editor modelli custom, frequenze pasti
-Righe 21662-22124
+Righe 21847-22309
 
-- `21662` — aggiornaUIcolazione
-- `21672` — salvaRegolePiano
-- `21733` — _isModelloSistema
-- `21736` — _isModelloSistemaModificato
-- `21748` — caricaModelliCustomLocal
-- `21762` — salvaModelliCustomLocal
-- `21783` — _migraRecordCustom
-- `21801` — _syncAliasLegacy
-- `21810` — caricaAlimentiCustom
-- `21834` — pushAlimentiCustomSupabase
-- `21844` — pullAlimentiCustomSupabase
-- `21858` — pushModelliSupabase
-- `21876` — pullModelliSupabase
-- `21901` — _calcolaFreqDaModello
-- `21920` — aggiornaUImodello
-- `22009` — popolaDropdownModelli
-- `22037` — cambiaModelloRotazione
-- `22043` — ripristinaModelloOriginale
-- `22066` — eliminaModelloCustom
-- `22084` — mostraAnteprimaModello
-- `22094` — apriEditorModello
-- `22124` — _renderGrigliaModello
+- `21847` — aggiornaUIcolazione
+- `21857` — salvaRegolePiano
+- `21918` — _isModelloSistema
+- `21921` — _isModelloSistemaModificato
+- `21933` — caricaModelliCustomLocal
+- `21947` — salvaModelliCustomLocal
+- `21968` — _migraRecordCustom
+- `21986` — _syncAliasLegacy
+- `21995` — caricaAlimentiCustom
+- `22019` — pushAlimentiCustomSupabase
+- `22029` — pullAlimentiCustomSupabase
+- `22043` — pushModelliSupabase
+- `22061` — pullModelliSupabase
+- `22086` — _calcolaFreqDaModello
+- `22105` — aggiornaUImodello
+- `22194` — popolaDropdownModelli
+- `22222` — cambiaModelloRotazione
+- `22228` — ripristinaModelloOriginale
+- `22251` — eliminaModelloCustom
+- `22269` — mostraAnteprimaModello
+- `22279` — apriEditorModello
+- `22309` — _renderGrigliaModello
 
 ---
 
 ### MODELLI ROTAZIONE — editor griglia visuale, salvataggio; AI CALL — auth token, aiCall generico
 > Nota: dopo P66c + pulizia (18 lug 2026) i numeri di riga di quest'area e successive si sono spostati; usare grep per conferma.
-Righe 22393-22631
+Righe 22578-22816
 
 - `15738` — rerender
-- `22393` — _salvaModelloDaEditor
-- `22435` — caricaRegolePiano
-- `22465` — _aiPronto  (P66c: sostituisce getAnthropicKey — chiave AI solo server-side)
-- `22500` — _aiLogUsage
-- `22522` — _aiProxyUrl
-- `22528` — _aiTokenPerProxy
-- `22557` — aiCall
+- `22578` — _salvaModelloDaEditor
+- `22620` — caricaRegolePiano
+- `22650` — _aiPronto  (P66c: sostituisce getAnthropicKey — chiave AI solo server-side)
+- `22685` — _aiLogUsage
+- `22707` — _aiProxyUrl
+- `22713` — _aiTokenPerProxy
+- `22742` — aiCall
 - `16144` — fetchConTimeout
 - `16160` — unTentativo
-- `22631` — _normalizzaPianoNuovo
+- `22816` — _normalizzaPianoNuovo
 
 ---
 
 ### GENERATORE PIANI — normalizzazione/espansione piano AI, stile frutta
-Righe 22710-22850
+Righe 22895-23035
 
 - `16216` — _risolviCollisioniCelle
-- `22710` — espandiPiano
+- `22895` — espandiPiano
 - `16287` — al2
 - `16288` — espPasto
-- `22770` — getFruttaStile
-- `22777` — _fruttaGetPasto
-- `22787` — _fruttaContaRigheRicetta
-- `22791` — _fruttaIndiceBasePasto
-- `22811` — getFruttaMarker
-- `22824` — fruttaMarkerHtml
-- `22832` — _fruttaCheckboxHtml
-- `22841` — toggleFrutta
-- `22850` — _appendToggleFruttaStile
+- `22955` — getFruttaStile
+- `22962` — _fruttaGetPasto
+- `22972` — _fruttaContaRigheRicetta
+- `22976` — _fruttaIndiceBasePasto
+- `22996` — getFruttaMarker
+- `23009` — fruttaMarkerHtml
+- `23017` — _fruttaCheckboxHtml
+- `23026` — toggleFrutta
+- `23035` — _appendToggleFruttaStile
 
 ---
 
 ### COMPOSITORE MANUALE — griglia celle, drag&drop, swap/alt alimenti, editor ricetta inline
-Righe 22886-24160
+Righe 23071-24345
 
-- `22886` — _renderCelleGriglia
-- `22966` — _renderRicetteTestuali
-- `23005` — scambiaRicette
+- `23071` — _renderCelleGriglia
+- `23151` — _renderRicetteTestuali
+- `23190` — scambiaRicette
 - `16586` — _ricDragTrovaRigaSotto
 - `16592` — _ricDragPulisciEvidenza
 - `16595` — _onPointerMove
 - `16611` — _onPointerUp
-- `23076` — _renderCelleHtml
-- `23084` — toggleCellaMenu
-- `23103` — closeAllCellaMenus
-- `23111` — _trovaPasto
-- `23119` — cellaSposta
-- `23173` — cellaCancella
-- `23194` — apriEditGrammatura
+- `23261` — _renderCelleHtml
+- `23269` — toggleCellaMenu
+- `23288` — closeAllCellaMenus
+- `23296` — _trovaPasto
+- `23304` — cellaSposta
+- `23358` — cellaCancella
+- `23379` — apriEditGrammatura
 - `16789` — salva
-- `23242` — cellaSwap
-- `23262` — cellaRimuoviAlt
-- `23276` — cellaAggiungiAlt
-- `23379` — _mostraPopupAggiungiAlt
+- `23427` — cellaSwap
+- `23447` — cellaRimuoviAlt
+- `23461` — cellaAggiungiAlt
+- `23564` — _mostraPopupAggiungiAlt
 - `16968` — renderLista
-- `23464` — apriEditRicetta
-- `23473` — aggiungiRicetta
-- `23489` — rimuoviRicetta
-- `23498` — _mostraPopupEditRicetta
+- `23649` — apriEditRicetta
+- `23658` — aggiungiRicetta
+- `23674` — rimuoviRicetta
+- `23683` — _mostraPopupEditRicetta
 - `17112` — renderListaRicette
 - `17141` — renderRicettario
 - `17144` — renderParziali
 - `17148` — salvaRicetta
-- `23660` — ngAggiungiSpuntinoVuoto
-- `23676` — apriAggiungiCella
+- `23845` — ngAggiungiSpuntinoVuoto
+- `23861` — apriAggiungiCella
 - `17254` — risolviCompatibili
-- `23772` — _apriPopupRicettaComposta
+- `23957` — _apriPopupRicettaComposta
 - `17376` — aggiornaMacros
-- `23864` — _mostraPopupSceltaCategoriaAlimento
+- `24049` — _mostraPopupSceltaCategoriaAlimento
 - `17499` — vaiAlleCategorie
-- `24005` — _aggiornaPianoBox
+- `24190` — _aggiornaPianoBox
 - `17594` — _renderGiornoAttivo
-- `24160` — parseJSONSicuro
+- `24345` — parseJSONSicuro
 
 ---
 
 ### GENERATORE PIANI — parsing risposta AI, schema tool-use, chiamata generazione (chiamaGeneraPiano)
-Righe 24208-24600
+Righe 24393-24785
 
-- `24208` — _attesoStrutturaPiano
-- `24228` — _confrontaStrutturaPiano
-- `24258` — _costruisciPromptDelta
-- `24285` — _pianoToolSchema
-- `24360` — _pianoMaxTokens
-- `24369` — _estraiPianoDaRisposta
-- `24391` — chiamaGeneraPiano
-- `24558` — mostraLoadingSteps
+- `24393` — _attesoStrutturaPiano
+- `24413` — _confrontaStrutturaPiano
+- `24443` — _costruisciPromptDelta
+- `24470` — _pianoToolSchema
+- `24545` — _pianoMaxTokens
+- `24554` — _estraiPianoDaRisposta
+- `24576` — chiamaGeneraPiano
+- `24743` — mostraLoadingSteps
 - `18123` — render
-- `24600` — apriAIWhatsApp
+- `24785` — apriAIWhatsApp
 
 ---
 
 ### MESSAGGISTICA AI — WhatsApp assistito, varianti, storico messaggi
-Righe 24667-25244
+Righe 24852-25429
 
-- `24667` — generaMessaggioAI
-- `24772` — copiaMessaggioAI
-- `24782` — salvaInStorico
-- `24794` — salvaVarianteAI
-- `24809` — renderVariantiSalvate
-- `24828` — usaVariante
-- `24846` — eliminaVariante
-- `24857` — renderStoricoMsg
-- `24873` — apriWhatsApp
-- `25244` — generaPiano
+- `24852` — generaMessaggioAI
+- `24957` — copiaMessaggioAI
+- `24967` — salvaInStorico
+- `24979` — salvaVarianteAI
+- `24994` — renderVariantiSalvate
+- `25013` — usaVariante
+- `25031` — eliminaVariante
+- `25042` — renderStoricoMsg
+- `25058` — apriWhatsApp
+- `25429` — generaPiano
 
 ---
 
 ### COMPOSITORE MANUALE — editor manuale piano completo (creazione, drag&drop, ricerca alimenti)
-Righe 25422-26919
+Righe 25607-27104
 
-- `25422` — _ngColoreSemaforoNome
-- `25430` — apriSceltaModalitaPiano
-- `25465` — _ngChiudiModalita
-- `25468` — _ngCostruisciGiornoVuoto
-- `25501` — _ngCostruisciGiornoSpeciale
-- `25512` — _ngIndiceInizioSpeciali
-- `25523` — _ngModalitaNomeGiorno
-- `25529` — _ngImpostaModalitaNomeGiorno
-- `25532` — _ngLettera
-- `25539` — _ngEtichettaGiorno
-- `25559` — _ngEtichettaGiornoBreve
-- `25573` — _ngToggleGiornoSpeciale
-- `25597` — _ngRenderPannelloSpeciale
-- `25665` — _generaGiornoSpecialeAI
-- `25765` — _ngGiornoHaContenuto
-- `25777` — _ngCreaPianoManuale
-- `25800` — _ngScrollTabGiorni
-- `25810` — _ngAbilitaDragScroll
-- `25847` — _ngCambiaNumeroGiorni
-- `25879` — _ngRenderEditorManuale — LEGACY (14 lug sera): non più nel percorso vivo, Componi a mano ora usa _renderGiornoGen
-- `25893` — _ngRenderAlbero — LEGACY (14 lug sera): fallback, sostituito da _garaRenderPannelloAlimenti nel percorso vivo
-- `25934` — _ngToggleCat
-- `25943` — _ngFiltraAlbero — LEGACY (14 lug sera): fallback, sostituito da _garaFiltro nel percorso vivo
-- `25967` — _ngRenderPianoDestra — LEGACY (14 lug sera): fallback, Componi a mano ora renderizza via _renderGiornoGen
-- `26123` — _ngSalvaPianoManuale
-- `26149` — _ngParseIngrediente
-- `26173` — _ngScomponiIngredienti
-- `26185` — _ricCalcolaMacroDaIngredienti
-- `26203` — _ricRicalcolaMacroLive
-- `26210` — _ricAggiornaInfoMacro
-- `26224` — _ricRicalcolaMacroLiveNow
-- `26248` — _ngTrovaCategoriaAlimento
-- `26281` — _ngPescaRicetta
-- `26324` — _ngScomponiRicettaNelPasto
-- `26361` — _ngDragStart
-- `26372` — _ngDragStartCella
-- `26383` — _ngDragOver — LEGACY (14 lug sera): fallback, il percorso vivo usa _garaDragOver
-- `26390` — _ngDragLeave — LEGACY (14 lug sera): fallback, il percorso vivo usa _garaDragLeave
-- `26395` — _ngDrop — LEGACY (14 lug sera): fallback, il percorso vivo usa _garaDrop
-- `26414` — _ngAggiungiAlimento
-- `26439` — _ngRimuoviAlimento
-- `26453` — _ngDopoModifica
-- `26471` — _garaRenderPannelloAlimenti (14 lug sera: pannello alimenti unificato — ricerca, semaforo, filtro solo-paziente)
-- `26524` — _garaFiltro (14 lug sera: filtro combinato ricerca + solo-paziente per il pannello unificato)
-- `26553` — _garaDragOver (14 lug sera: drop-zone pasto generatore — evidenzia + mostra grammi proposti)
-- `26570` — _garaDragLeave (14 lug sera: drop-zone pasto generatore — reset evidenza)
-- `26578` — _garaDrop (14 lug sera: drop-zone pasto generatore — inserisce alimento via _ngAggiungiAlimento)
-- `26650` — gramTestoCasalingo
-- `26676` — _appendToggleNutrizionali
-- `26719` — _appendTogglePromemoria
-- `26748` — _appendBtnConcetti
+- `25607` — _ngColoreSemaforoNome
+- `25615` — apriSceltaModalitaPiano
+- `25650` — _ngChiudiModalita
+- `25653` — _ngCostruisciGiornoVuoto
+- `25686` — _ngCostruisciGiornoSpeciale
+- `25697` — _ngIndiceInizioSpeciali
+- `25708` — _ngModalitaNomeGiorno
+- `25714` — _ngImpostaModalitaNomeGiorno
+- `25717` — _ngLettera
+- `25724` — _ngEtichettaGiorno
+- `25744` — _ngEtichettaGiornoBreve
+- `25758` — _ngToggleGiornoSpeciale
+- `25782` — _ngRenderPannelloSpeciale
+- `25850` — _generaGiornoSpecialeAI
+- `25950` — _ngGiornoHaContenuto
+- `25962` — _ngCreaPianoManuale
+- `25985` — _ngScrollTabGiorni
+- `25995` — _ngAbilitaDragScroll
+- `26032` — _ngCambiaNumeroGiorni
+- `26064` — _ngRenderEditorManuale — LEGACY (14 lug sera): non più nel percorso vivo, Componi a mano ora usa _renderGiornoGen
+- `26078` — _ngRenderAlbero — LEGACY (14 lug sera): fallback, sostituito da _garaRenderPannelloAlimenti nel percorso vivo
+- `26119` — _ngToggleCat
+- `26128` — _ngFiltraAlbero — LEGACY (14 lug sera): fallback, sostituito da _garaFiltro nel percorso vivo
+- `26152` — _ngRenderPianoDestra — LEGACY (14 lug sera): fallback, Componi a mano ora renderizza via _renderGiornoGen
+- `26308` — _ngSalvaPianoManuale
+- `26334` — _ngParseIngrediente
+- `26358` — _ngScomponiIngredienti
+- `26370` — _ricCalcolaMacroDaIngredienti
+- `26388` — _ricRicalcolaMacroLive
+- `26395` — _ricAggiornaInfoMacro
+- `26409` — _ricRicalcolaMacroLiveNow
+- `26433` — _ngTrovaCategoriaAlimento
+- `26466` — _ngPescaRicetta
+- `26509` — _ngScomponiRicettaNelPasto
+- `26546` — _ngDragStart
+- `26557` — _ngDragStartCella
+- `26568` — _ngDragOver — LEGACY (14 lug sera): fallback, il percorso vivo usa _garaDragOver
+- `26575` — _ngDragLeave — LEGACY (14 lug sera): fallback, il percorso vivo usa _garaDragLeave
+- `26580` — _ngDrop — LEGACY (14 lug sera): fallback, il percorso vivo usa _garaDrop
+- `26599` — _ngAggiungiAlimento
+- `26624` — _ngRimuoviAlimento
+- `26638` — _ngDopoModifica
+- `26656` — _garaRenderPannelloAlimenti (14 lug sera: pannello alimenti unificato — ricerca, semaforo, filtro solo-paziente)
+- `26709` — _garaFiltro (14 lug sera: filtro combinato ricerca + solo-paziente per il pannello unificato)
+- `26738` — _garaDragOver (14 lug sera: drop-zone pasto generatore — evidenzia + mostra grammi proposti)
+- `26755` — _garaDragLeave (14 lug sera: drop-zone pasto generatore — reset evidenza)
+- `26763` — _garaDrop (14 lug sera: drop-zone pasto generatore — inserisce alimento via _ngAggiungiAlimento)
+- `26835` — gramTestoCasalingo
+- `26861` — _appendToggleNutrizionali
+- `26904` — _appendTogglePromemoria
+- `26933` — _appendBtnConcetti
 - `20293` — _refreshBtnConcetti
-- `26894` — cpFromEmoji
-- `26900` — getEmojiCp
-- `26919` — generaPDF
+- `27079` — cpFromEmoji
+- `27085` — getEmojiCp
+- `27104` — generaPDF
 
 ---
 
 ### LISTA DELLA SPESA (P84) — motore, vista a riquadri, PDF diretto, condivisione
 Righe ~15057-15410. NB: l'aggiunta di P84 ha spostato IN GIÙ di ~280 righe tutte le sezioni successive (EXPORT, ecc.): i numeri sotto qui sono aggiornati, quelli delle sezioni seguenti no — fare grep di conferma.
 
-- `24894` — _SPESA_CAT_ORDINE / _SPESA_CAT_LABEL / _SPESA_CAT_GENERICHE / _SPESA_CAT_COLORE (config categorie: ordine, etichette, quali sono "generiche", colori riquadri)
-- `24916` — _spesaTagliaFrutta (taglia frutta: 50=piccoli, 100=medi, 150=interi — valori fissi)
-- `24921` — _spesaNorm · `15087` — _spesaEsc · `15091` — _spesaEsclusa (esclude sale e olio) · `15098` — _spesaFormattaQta · `15105` — _spesaQtaVoce
-- `24947` — costruisciListaSpesa (MOTORE PURO: piano → lista aggregata per categoria; solo principali, no alternative; esclude sabato cena libera; frutta/verdura/frutta secca come voci a porzioni raggruppate per grammatura)
-- `25035` — _spesaTestoWhatsApp
-- `25051` — _spesaHtml (vista a riquadri colorati, due colonne bilanciate LPT + ordine canonico)
-- `25096` — mostraListaSpesa (overlay + pulsanti Scarica PDF / Condividi PDF)
-- `25119` — stampaListaSpesa (LEGACY window.print, non più collegata) · `15292` — copiaListaSpesa (LEGACY clipboard, non più collegata)
-- `25147` — _spesaHexRgb · `15315` — _spesaCostruisciPDF (disegna il PDF con jsPDF, due colonne)
-- `25207` — scaricaListaSpesaPDF (download diretto, un click)
-- `25215` — whatsappListaSpesa (LEGACY wa.me testo, non più collegata)
-- `25227` — condividiListaSpesaPDF (navigator.share col PDF allegato; fallback download su desktop)
+- `25079` — _SPESA_CAT_ORDINE / _SPESA_CAT_LABEL / _SPESA_CAT_GENERICHE / _SPESA_CAT_COLORE (config categorie: ordine, etichette, quali sono "generiche", colori riquadri)
+- `25101` — _spesaTagliaFrutta (taglia frutta: 50=piccoli, 100=medi, 150=interi — valori fissi)
+- `25106` — _spesaNorm · `15087` — _spesaEsc · `15091` — _spesaEsclusa (esclude sale e olio) · `15098` — _spesaFormattaQta · `15105` — _spesaQtaVoce
+- `25132` — costruisciListaSpesa (MOTORE PURO: piano → lista aggregata per categoria; solo principali, no alternative; esclude sabato cena libera; frutta/verdura/frutta secca come voci a porzioni raggruppate per grammatura)
+- `25220` — _spesaTestoWhatsApp
+- `25236` — _spesaHtml (vista a riquadri colorati, due colonne bilanciate LPT + ordine canonico)
+- `25281` — mostraListaSpesa (overlay + pulsanti Scarica PDF / Condividi PDF)
+- `25304` — stampaListaSpesa (LEGACY window.print, non più collegata) · `15292` — copiaListaSpesa (LEGACY clipboard, non più collegata)
+- `25332` — _spesaHexRgb · `15315` — _spesaCostruisciPDF (disegna il PDF con jsPDF, due colonne)
+- `25392` — scaricaListaSpesaPDF (download diretto, un click)
+- `25400` — whatsappListaSpesa (LEGACY wa.me testo, non più collegata)
+- `25412` — condividiListaSpesaPDF (navigator.share col PDF allegato; fallback download su desktop)
 
 Pulsante d'ingresso: `🛒 Lista della spesa` in renderPianoConPillTabs (ramo attivo _renderGiornoGen), sotto ai pulsanti del piano.
 
 ---
 
 ### EXPORT — generazione PDF piano (generaPDF)
-Righe 28071-28071
+Righe 28256-28256
 
 - `20460` — fetchEmojiB64
 - `20478` — _generaPDFSync
@@ -958,191 +958,191 @@ Righe 28071-28071
 - `21091` — drawCella
 - `21428` — collectCp
 - `21434` — getEmojiCpStandalone
-- `28071` — openInbody
+- `28256` — openInbody
 
 ---
 
 ### COMPOSIZIONE CORPOREA — salvataggio InBody, ascolta progresso vocale
-Righe 28085-28297
+Righe 28270-28482
 
-- `28085` — salvaInbody
-- `28155` — delInbody
-- `28162` — ascoltaProgresso
+- `28270` — salvaInbody
+- `28340` — delInbody
+- `28347` — ascoltaProgresso
 - `21688` — d
 - `21689` — fD
-- `28297` — buildSemBadges
+- `28482` — buildSemBadges
 
 ---
 
 ### ALIMENTI CUSTOM + P108 FASE 1 (sezione "Alimenti") — editor, badge semaforo per condizione, CRUD custom, archivia/ripristina
-Righe 28325-29112
+Righe 28510-29297
 
-- `28325` — buildSemLegenda
-- `28339` — renderAlEditor
-- `28436` — _alimNomeRegex
-- `28444` — _alimGiorniDaPiano
-- `28452` — _scanGiorniPerNome
-- `28467` — scanRiferimentiAlimento
-- `28496` — _alimRefsRighe
-- `28502` — rinominaAlimentoCustom
+- `28510` — buildSemLegenda
+- `28524` — renderAlEditor
+- `28621` — _alimNomeRegex
+- `28629` — _alimGiorniDaPiano
+- `28637` — _scanGiorniPerNome
+- `28652` — scanRiferimentiAlimento
+- `28681` — _alimRefsRighe
+- `28687` — rinominaAlimentoCustom
 - `21991` — _renameInGiorni
 - `22010` — _renameInPianoRecord
-- `28590` — modificaAlimentoCustom
-- `28610` — ripristinaValoriPrecedentiAlimento
-- `28622` — _resetAlimModal
-- `28634` — apriNuovoAlimentoCustom
-- `28640` — salvaAlimentoCustom
-- `28710` — eliminaAlimentoCustom
-- `29018` — _alimFonteBadge
-- `29023` — renderAlimentiPage
+- `28775` — modificaAlimentoCustom
+- `28795` — ripristinaValoriPrecedentiAlimento
+- `28807` — _resetAlimModal
+- `28819` — apriNuovoAlimentoCustom
+- `28825` — salvaAlimentoCustom
+- `28895` — eliminaAlimentoCustom
+- `29203` — _alimFonteBadge
+- `29208` — renderAlimentiPage
 - `22217` — E
-- `29094` — archiviaAlimentoCustom
-- `29112` — ripristinaAlimentoCustom
+- `29279` — archiviaAlimentoCustom
+- `29297` — ripristinaAlimentoCustom
 
 ---
 
 ### SCANNER BARCODE — P110 (Open Food Facts) — camera nativa/ZXing, fetch OFF, precompilazione form, dedup
-Righe 29139-29775
+Righe 29324-29960
 
-- `29139` — _bcSetStatus
-- `29141` — apriScannerBarcode
-- `29149` — chiudiScannerBarcode
-- `29154` — _bcStopCamera
-- `29162` — _bcModaleAperto
-- `29164` — _bcAvviaCamera
-- `29175` — _bcAvviaNativo
-- `29195` — _bcAvviaZXing
-- `29204` — _bcZXStart
-- `29215` — _bcErroreCamera
-- `29223` — cercaBarcodeManuale
-- `29229` — _barcodeTrovato
-- `29400` — cercaBarcodeOFF
-- `29429` — _bcProdottoNonTrovato
-- `29444` — _bcPrecompilaForm
+- `29324` — _bcSetStatus
+- `29326` — apriScannerBarcode
+- `29334` — chiudiScannerBarcode
+- `29339` — _bcStopCamera
+- `29347` — _bcModaleAperto
+- `29349` — _bcAvviaCamera
+- `29360` — _bcAvviaNativo
+- `29380` — _bcAvviaZXing
+- `29389` — _bcZXStart
+- `29400` — _bcErroreCamera
+- `29408` — cercaBarcodeManuale
+- `29414` — _barcodeTrovato
+- `29585` — cercaBarcodeOFF
+- `29614` — _bcProdottoNonTrovato
+- `29629` — _bcPrecompilaForm
 - `22477` — num
-- `29489` — togAl
-- `29542` — selCatAl
+- `29674` — togAl
+- `29727` — selCatAl
 - `25402` — selTuttiAl
-- `29607` — _appIdAnag  (P140 T1)
-- `29617` — _appSyncPaz  (P140 T1)
-- `29661` — _appSpecchioInverso  (P140 T2)
-- `29687` — _appRitiraSpecchio  (P140 T2)
-- `29718` — _appAncoraTappe  (P140 T2)
-- `29737` — _appTappe  (P140 T2)
-- `29758` — _appMigraPaziente  (P140 T1)
-- `29768` — _appMigraTutti  (P140 T1)
-- `29775` — getEventi
+- `29792` — _appIdAnag  (P140 T1)
+- `29802` — _appSyncPaz  (P140 T1)
+- `29846` — _appSpecchioInverso  (P140 T2)
+- `29872` — _appRitiraSpecchio  (P140 T2)
+- `29903` — _appAncoraTappe  (P140 T2)
+- `29922` — _appTappe  (P140 T2)
+- `29943` — _appMigraPaziente  (P140 T1)
+- `29953` — _appMigraTutti  (P140 T1)
+- `29960` — getEventi
 
 ---
 
 ### CALENDARIO APPUNTAMENTI — viste mese/settimana/giorno, eventi, disponibilità
-Righe 29791-30260
+Righe 29976-30445
 
-- `29791` — setCalView
-- `29801` — calPrev
-- `29802` — calNext
-- `29803` — calToday
-- `29805` — renderCal
-- `29819` — renderCalMonth
-- `29846` — renderCalWeek
-- `29879` — renderCalDay
-- `29930` — selGiorno
-- `29944` — setDisp
-- `29949` — openAddEvento
-- `29962` — openAddEventoPaz
-- `29968` — toggleEntrataCheck
-- `29973` — salvaEvento
-- `30015` — _evTestoPromemoria  (P140 T1)
-- `30021` — openEvDetail
-- `30076` — delEvento
-- `30098` — copyMsg
-- `30110` — aggDateCal
+- `29976` — setCalView
+- `29986` — calPrev
+- `29987` — calNext
+- `29988` — calToday
+- `29990` — renderCal
+- `30004` — renderCalMonth
+- `30031` — renderCalWeek
+- `30064` — renderCalDay
+- `30115` — selGiorno
+- `30129` — setDisp
+- `30134` — openAddEvento
+- `30147` — openAddEventoPaz
+- `30153` — toggleEntrataCheck
+- `30158` — salvaEvento
+- `30200` — _evTestoPromemoria  (P140 T1)
+- `30206` — openEvDetail
+- `30261` — delEvento
+- `30283` — copyMsg
+- `30295` — aggDateCal
 - `27020` — syncInizio
 - `27021` — syncControllo
-- `30123` — aggiornaPrev
-- `30148` — apriEventoDaScheda  (P140 T2)
-- `30162` — _appAggiornaOreScheda  (P140 T2)
-- `30179` — renderRic
-- `30206` — openNuovaRic
-- `30207` — editRic
-- `30217` — salvaRic
-- `30242` — delRic
-- `30260` — renderEntrate
+- `30308` — aggiornaPrev
+- `30333` — apriEventoDaScheda  (P140 T2)
+- `30347` — _appAggiornaOreScheda  (P140 T2)
+- `30364` — renderRic
+- `30391` — openNuovaRic
+- `30392` — editRic
+- `30402` — salvaRic
+- `30427` — delRic
+- `30445` — renderEntrate
 
 ---
 
 ### RICETTARIO — CRUD ricette
-Righe 30346-30406
+Righe 30531-30591
 
-- `30346` — aggiungiEntrataPerPaziente
-- `30363` — openNuovaEntrata
-- `30377` — salvaEntrata
-- `30398` — delEntrata
-- `30406` — startVoiceRicetta
+- `30531` — aggiungiEntrataPerPaziente
+- `30548` — openNuovaEntrata
+- `30562` — salvaEntrata
+- `30583` — delEntrata
+- `30591` — startVoiceRicetta
 
 ---
 
 ### RICETTARIO — input vocale, suggerimento AI ricetta; CONCETTI EDUCATIVI — modale allegati
-Righe 30436-31151
+Righe 30621-31336
 
-- `30436` — aiSuggerisciRicetta
-- `30481` — renderConcettiModal
-- `30500` — apriConcettiModal
-- `30527` — salvaConcettiAllegati
-- `30551` — _ibNormalizzaData *(P120 — data del test dal referto → YYYY-MM-DD o null)*
-- `30589` — _ibOrdinaPerData *(P120 — invariante: p.inbody sempre ordinato per data)*
-- `30732` — loadInbodyPDF
-- `30853` — _vitdLabel
-- `30857` — getIntegratori
-- `30861` — getIntegraWant
-- `30874` — _chiaviSpuntate *(P148 — risolve le etichette salvate in chiavi, regola 21)*
-- `30882` — setIntegratori
-- `30899` — setIntegraWant
-- `30927` — _infoIntegratoreHtml *(P148 — contenuto del pannello ⓘ)*
-- `30955` — mostraInfoIntegratore *(P148 — apre/chiude il pannello sotto la griglia)*
-- `30967` — renderCaselleIntegratori *(P148 — genera le caselle dal catalogo; va chiamata PRIMA di setIntegratori, altrimenti le spunte non trovano gli elementi)*
-- `31028` — getPatologieChip
-- `31029` — getAllergieChip
-- `31030` — setPatologieChip
-- `31031` — setAllergieChip
-- `31032` — getPatologie
-- `31033` — getAllergie
-- `31034` — setPatologieFromStr
-- `31041` — setAllergieFromStr
-- `31054` — getSdvChip
-- `31055` — getCspChip
-- `31056` — setSdvChip
-- `31057` — setCspChip
-- `31058` — setSdvFromStr
-- `31059` — setCspFromStr
-- `31063` — getBudget
-- `31064` — setBudget
-- `31069` — renderCalAnno
-- `31100` — comprimeImmagine
-- `31122` — uploadImmagineConcetto
-- `31141` — rimuoviImmagineConcetto
-- `31151` — renderConcettiPage
+- `30621` — aiSuggerisciRicetta
+- `30666` — renderConcettiModal
+- `30685` — apriConcettiModal
+- `30712` — salvaConcettiAllegati
+- `30736` — _ibNormalizzaData *(P120 — data del test dal referto → YYYY-MM-DD o null)*
+- `30774` — _ibOrdinaPerData *(P120 — invariante: p.inbody sempre ordinato per data)*
+- `30917` — loadInbodyPDF
+- `31038` — _vitdLabel
+- `31042` — getIntegratori
+- `31046` — getIntegraWant
+- `31059` — _chiaviSpuntate *(P148 — risolve le etichette salvate in chiavi, regola 21)*
+- `31067` — setIntegratori
+- `31084` — setIntegraWant
+- `31112` — _infoIntegratoreHtml *(P148 — contenuto del pannello ⓘ)*
+- `31140` — mostraInfoIntegratore *(P148 — apre/chiude il pannello sotto la griglia)*
+- `31152` — renderCaselleIntegratori *(P148 — genera le caselle dal catalogo; va chiamata PRIMA di setIntegratori, altrimenti le spunte non trovano gli elementi)*
+- `31213` — getPatologieChip
+- `31214` — getAllergieChip
+- `31215` — setPatologieChip
+- `31216` — setAllergieChip
+- `31217` — getPatologie
+- `31218` — getAllergie
+- `31219` — setPatologieFromStr
+- `31226` — setAllergieFromStr
+- `31239` — getSdvChip
+- `31240` — getCspChip
+- `31241` — setSdvChip
+- `31242` — setCspChip
+- `31243` — setSdvFromStr
+- `31244` — setCspFromStr
+- `31248` — getBudget
+- `31249` — setBudget
+- `31254` — renderCalAnno
+- `31285` — comprimeImmagine
+- `31307` — uploadImmagineConcetto
+- `31326` — rimuoviImmagineConcetto
+- `31336` — renderConcettiPage
 
 ---
 
 ### CONCETTI EDUCATIVI — pagina gestione, riscrittura AI, upload immagini
-Righe 31217-31301
+Righe 31402-31486
 
-- `31217` — entraSelConcetti
-- `31218` — annullaSelConcetti
-- `31219` — toggleConcettoSel
-- `31224` — eliminaConcettiSelezionati
-- `31243` — confermaEliminaConcetti
-- `31258` — aiRiscriviConcetto
-- `31272` — editConcetto
-- `31290` — salvaConcetto
-- `31301` — openNuovoConcetto
+- `31402` — entraSelConcetti
+- `31403` — annullaSelConcetti
+- `31404` — toggleConcettoSel
+- `31409` — eliminaConcettiSelezionati
+- `31428` — confermaEliminaConcetti
+- `31443` — aiRiscriviConcetto
+- `31457` — editConcetto
+- `31475` — salvaConcetto
+- `31486` — openNuovoConcetto
 - `27519` — getAgendaPersonale
 
 ---
 
 ### DASHBOARD — agenda personale, todo, promemoria
-Righe 31338-31338
+Righe 31523-31523
 
 - `27520` — saveAgendaPersonale
 - `27521` — getAgendaTodo
@@ -1157,76 +1157,76 @@ Righe 31338-31338
 - `27574` — toggleTodoFatto
 - `27587` — _catCol
 - `27589` — renderAgendaDx
-- `31338` — renderDashboard
+- `31523` — renderDashboard
 
 ---
 
 ### DASHBOARD — home, scadenze/alert controlli in ritardo
-Righe 31450-31775
+Righe 31635-31960
 
-- `31450` — renderScadenzeAlert
-- `31710` — _scadGestiti  (P144)
-- `31720` — _scadPota  (P144)
-- `31735` — _scadMigraDaLocalStorage  (P144)
-- `31758` — segnaGestito
-- `31775` — archiviaPaz
+- `31635` — renderScadenzeAlert
+- `31895` — _scadGestiti  (P144)
+- `31905` — _scadPota  (P144)
+- `31920` — _scadMigraDaLocalStorage  (P144)
+- `31943` — segnaGestito
+- `31960` — archiviaPaz
 
 ---
 
 ### PAZIENTI — archiviazione/ripristino/eliminazione
-Righe 31784-31859
+Righe 31969-32044
 
-- `31784` — ripristinaPaz
-- `31792` — eliminaPaz
-- `31837` — getDove
-- `31841` — setDove
-- `31859` — salvaCredenzialiPersistenti
+- `31969` — ripristinaPaz
+- `31977` — eliminaPaz
+- `32022` — getDove
+- `32026` — setDove
+- `32044` — salvaCredenzialiPersistenti
 
 ---
 
 ### AUTENTICAZIONE — login/signup/recovery, refresh token, sessione Supabase
-Righe 31864-32302
+Righe 32049-32500
 
-- `31864` — getCredenzialiPersistenti
-- `31877` — cancellaCredenzialiPersistenti
-- `31882` — rinnovaSessioneConRefreshToken
-- `31899` — getSessioneSalvata
-- `31918` — salvaSessione
-- `31928` — cancellaSessione
-- `31932` — eseguiLogin
-- `31979` — eseguiLogout
-- `32001` — mostraApp
-- `32006` — verificaSessioneEAvvia
-- `32034` — assicuraTokenValido
-- `32063` — _garantiscoSessionePerSync
-- `32075` — avviaRinnovoTokenPeriodico
-- `32079` — fermaRinnovoTokenPeriodico
-- `32088` — _authReset
-- `32093` — _authMostra
-- `32096` — mostraLogin
-- `32097` — mostraRegistrazione
-- `32098` — mostraRecupero
-- `32099` — mostraNuovaPassword
-- `32102` — eseguiRegistrazione
-- `32140` — eseguiRecuperoPassword
-- `32169` — eseguiNuovaPassword
-- `32203` — _parseHashParams
-- `32210` — _pulisciHash
-- `32214` — gestisciRitornoAuth
-- `32302` — renderPianoBox
+- `32049` — getCredenzialiPersistenti
+- `32062` — cancellaCredenzialiPersistenti
+- `32067` — rinnovaSessioneConRefreshToken
+- `32084` — getSessioneSalvata
+- `32103` — salvaSessione
+- `32113` — cancellaSessione
+- `32117` — eseguiLogin
+- `32164` — eseguiLogout
+- `32186` — mostraApp
+- `32191` — verificaSessioneEAvvia
+- `32219` — assicuraTokenValido
+- `32248` — _garantiscoSessionePerSync
+- `32260` — avviaRinnovoTokenPeriodico
+- `32264` — fermaRinnovoTokenPeriodico
+- `32273` — _authReset
+- `32278` — _authMostra
+- `32281` — mostraLogin
+- `32282` — mostraRegistrazione
+- `32283` — mostraRecupero
+- `32284` — mostraNuovaPassword
+- `32287` — eseguiRegistrazione
+- `32325` — eseguiRecuperoPassword
+- `32354` — eseguiNuovaPassword
+- `32388` — _parseHashParams
+- `32395` — _pulisciHash
+- `32399` — gestisciRitornoAuth
+- `32500` — renderPianoBox
 
 ---
 
 ### GENERATORE PIANI — rendering box piano, pannello scelta ricette, patch piano
-Righe 32374-32475
+Righe 32572-32673
 
-- `32374` — apriPannelloRicette
-- `32403` — chiudiPannelloRicette
-- `32411` — applicaRicettaPasto
-- `32447` — inizializzaP2
-- `32459` — deepClone
+- `32572` — apriPannelloRicette
+- `32601` — chiudiPannelloRicette
+- `32609` — applicaRicettaPasto
+- `32645` — inizializzaP2
+- `32657` — deepClone
 - `30143` — applicaPatch
-- `32475` — _aggiornaLabelSalvaPiano
+- `32673` — _aggiornaLabelSalvaPiano
 - `24992` — getHint
 - `24997` — validaInput
 - `25022` — attacca

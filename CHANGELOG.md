@@ -10,6 +10,64 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+20 DICEMBRE 2026 (sera) — P71: LA MEMORIA LOCALE PASSA IN IndexedDB, E UN SALVATAGGIO FALLITO
+NON FERMA PIU' L'INVIO AL SERVER NE' PASSA IN SILENZIO. Baseline `9223827`.
+
+**Sintomo (nov-dic 2026).** Su Safari (iPhone e, dopo l'acquisto, MacBook) l'app si fermava a
+36-42 pazienti con "Pull fallito: The quota has been exceeded". Sul Mac un paziente nuovo
+(anagrafica + piano inviato) era visibile a schermo, non e' mai arrivato su Supabase (verificato
+con query: zero righe) ed e' sparito chiudendo il computer. Il server e' sempre rimasto integro.
+
+**Causa (letta nel codice, non supposta).** `saveLocal()` era una riga sola:
+`localStorage.setItem('ng_db', JSON.stringify(db))`. Safari concede ~5 MB per sito; l'archivio
+pesava ~3,6 MB in JSON e localStorage conta in UTF-16. Oltre il limite `setItem` lancia
+`QuotaExceededError`, che NESSUNO catturava: il chiamante si fermava a meta', **prima** del push
+al server. Quindi il dato restava solo nella pagina. Correzione di una mia diagnosi in chat:
+«Riscarica tutto dal cloud» NON c'entrava — salta gia' le schede sporche.
+
+**Rimedio.** P71 gradino 1 + gradino 3 insieme (il gradino 2, compressione, saltato: era una
+toppa che rimanda il limite, e con il Mac come dispositivo principale il limite era gia' raggiunto).
+- `saveLocal()` non lancia MAI: errori di serializzazione, di spazio e perfino di
+  `renderDashboard()` vengono catturati, cosi' chi chiama prosegue fino al push.
+- Il db vive in IndexedDB (database `nutrigest`, store `kv`, chiave `ng_db`, valore = la stessa
+  stringa JSON di prima). Scrittura in coda serializzata: vince sempre l'ultimo stato, una
+  scrittura per volta. `beforeunload` avverte se si chiude durante una scrittura.
+- Migrazione automatica al primo avvio: copia → rilettura di verifica → copia di sicurezza
+  `ng_db_copia_migrazione` → SOLO ALLORA `localStorage.removeItem('ng_db')`, che libera lo
+  spazio anche per le chiavi piccole (sessione, lastSync, indici) rimaste in localStorage.
+- Residuo in localStorage scritto da una versione vecchia dell'app: vale IndexedDB, il residuo
+  si conserva in `ng_db_residuo_localstorage`.
+- Avvio: IndexedDB e' asincrono, quindi l'init a fine script e' ora `_ngAvvioApp()` →
+  `_ngStoragePrecarica()` (timeout 6 s) → `_ngAvvioResto()` (il vecchio init, invariato).
+  Senza IndexedDB (browser vecchi, JSDOM dei test) l'avvio resta sincrono come prima.
+  Prima del precaricamento `saveLocal()` non scrive nulla: il db in memoria e' quello vuoto di
+  default e cancellerebbe la copia vera.
+- Ripiego: IndexedDB assente, in errore o muto oltre il timeout → localStorage come prima, ma
+  con avviso.
+- G1: avviso rosso fisso `#ng-salva-ko` con pulsante Sincronizza quando un salvataggio fallisce
+  (si spegne da solo al primo salvataggio riuscito); riga «Memoria del dispositivo» `#ss-mem` in
+  Impostazioni → Supabase (MB, modo, spazio libero stimato); `navigator.storage.persist()`
+  per ridurre il rischio che Safari svuoti la memoria di un sito poco usato.
+
+**Verifica.** Nuovo `test-suite/test/s2-memoria-indexeddb.test.js` (8 test, con `fake-indexeddb`
+nuova devDependency): migrazione, rilettura al riavvio, 25 salvataggi ravvicinati, residuo,
+ripiego, memoria piena SENZA eccezione e col codice dopo che prosegue, niente scrittura prima
+del caricamento. Controprova: sul codice vecchio 7 su 8 falliscono. Prova in Chrome reale
+(non WebKit: non scaricabile nel sandbox): archivio da 3,4 MB migrato, poi cresciuto a 10,5 MB
+e rilettura completa dopo riavvio; schermata di login identica pixel per pixel all'originale.
+Suite: 782/783. L'unico rosso, `RIALLINEA — traslare l'inizio conserva l'offset`
+(s2-percorso-generatore), **falliva gia' sulla baseline** prima di ogni modifica: aritmetica
+di date nel test o in `_percorsoShiftGiorni`, da indagare a parte, non toccato qui.
+**Collaudo su Safari/Mac: DA FARE da Fabrizio** (checklist in chat).
+
+**Rollback.** `git revert` di questo commit. Il codice vecchio non trova piu' `ng_db` in
+localStorage e riscarica dal server: si perde solo cio' che non era sincronizzato, quindi
+sincronizzare prima di tornare indietro.
+
+**Lezione → CLAUDE.md regola 29.**
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 20 DICEMBRE 2026 — AI FERMA CON "ERRORE API 404" (MODELLO RITIRATO) E POI ANALISI FX MUTA /
 IMPORT INBODY CON "UNEXPECTED END OF JSON": DUE CAUSE, ENTRAMBE NEL PROXY, NON IN index.html.
 Nessuna modifica al codice del repo (baseline `df69619`): i rimedi sono due deploy di `ai-proxy`

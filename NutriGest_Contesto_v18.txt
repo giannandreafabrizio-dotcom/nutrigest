@@ -392,9 +392,19 @@ LE 4 REGOLE D'ORO (non derogabili):
 STACK SINTETICO:
   Frontend: index.html unico (HTML+CSS+JS inline) | Hosting: GitHub Pages (~30s deploy)
   Dati: Supabase (zrhmspylnlklppvhgplp) tabelle pazienti/ricette/piani/entrate/eventi
-  AI: Anthropic API browser-side (claude-sonnet-4-5), API key in localStorage
-  Dispositivi: Windows 10 Chrome (Lenovo Yoga 510) + iPhone 15 Pro Max Safari
-  LocalStorage chiavi: ng_db (database) | ng_cfg (config)
+  AI: Edge Function Supabase `ai-proxy` (chiave e modello SOLO lato server, MODEL_REGISTRY;
+      dal 20 dic 2026 claude-sonnet-5-5, v3). Il client non sceglie il modello.
+  Dispositivi: MacBook Safari (principale dal dic 2026) + Windows 10 Chrome (Lenovo Yoga 510)
+      + iPhone 15 Pro Max Safari
+  Memoria locale (P71, 20 dic 2026): il db (`ng_db`, stringa JSON) sta in IndexedDB —
+      database `nutrigest`, store `kv` — non piu' in localStorage (limite ~5 MB su Safari).
+      Avvio asincrono: _ngAvvioApp → _ngStoragePrecarica (migrazione verificata da
+      localStorage, timeout 6 s, ripiego su localStorage) → _ngAvvioResto (init storico).
+      saveLocal() non lancia mai; un fallimento accende #ng-salva-ko. Stato in
+      window._ngStorage {modo, precaricato, byte, ultimoOk, ultimoErrore, scritturaInCorso}.
+      Copie di sicurezza in IndexedDB: ng_db_copia_migrazione, ng_db_residuo_localstorage.
+  LocalStorage chiavi rimaste (piccole): ng_cfg (config), sessione, lastSync, pazIndexP74,
+      p69Baseline, p157Impronte e altre minori
 
 DATI PRINCIPALI: db = {pazienti, ricette, eventi, entrate, piani, concetti, disponibilita}
   Dettaglio campi paziente p.* → sezione STRUTTURA DATI.
@@ -748,7 +758,7 @@ window._dirtyIds: Set<string>  // P68, 9 lug 2026
   // in attesa del flush incrementale (debounce 2s, vedi _flushDirtyIds).
   // Svuotato per-id solo a conferma 2xx; un push completo riuscito lo svuota
   // per intero. Vive solo in memoria, non persistito: un reload a metà flush
-  // perde la marcatura, ma saveLocal() ha già scritto il dato in localStorage
+  // perde la marcatura, ma saveLocal() ha già scritto il dato nella memoria locale (IndexedDB, P71)
   // — il rischio è un ritardo nel prossimo push cloud, non perdita del dato.
 
 p.gruppiCliniciSuggeriti[] = { id, nome, motivazione, applicato }  // BLOCCO 17, 5 lug 2026

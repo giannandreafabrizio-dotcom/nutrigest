@@ -11,8 +11,8 @@ NutriGest è un'applicazione che voglio commercializzare e vendere.
 - **GitHub**: `github.com/giannandreafabrizio-dotcom/nutrigest`
 - **URL live**: `https://giannandreafabrizio-dotcom.github.io/nutrigest/`
 - **Database**: Supabase (progetto `zrhmspylnlklppvhgplp`) — i nomi di funzione legacy `pushToSheets`/`pullFromSheets` sono rimasti per compatibilità ma usano Supabase internamente. Google Sheets/Apps Script è backend STORICO, dismesso: non usarlo come riferimento per modifiche nuove.
-- **Dispositivi**: Windows 10 laptop (Lenovo Yoga 510, 8GB RAM) + iPhone 15 Pro Max
-- **Browser**: Chrome su PC, Safari su iPhone
+- **Dispositivi**: MacBook (principale dal dicembre 2026, ~90% del lavoro) + Windows 10 laptop (Lenovo Yoga 510, 8GB RAM) + iPhone 15 Pro Max
+- **Browser**: Safari su Mac e iPhone, Chrome su PC. Safari è il browser che conta di più ed è il più restrittivo (memoria locale, cache): ogni modifica che tocca memoria, avvio o sincronizzazione va provata su Safari.
 - Dettagli completi di backend, tabelle e funzioni sync → sezione STRUTTURA DATI del Contesto (`NutriGest_Contesto_v18.txt`), non duplicati qui.
 
 ## Protocollo fonte di verità e sicurezza (per ogni sessione Claude)
@@ -234,7 +234,7 @@ Quando aggiorni CLAUDE.md, CHANGELOG.md, Roadmap o INDEX.md, punta al conciso-ma
 - NON usare file separati — tutto deve rimanere self-contained
 - Il frontend comunica con Supabase (database + Edge Functions)
 - Autenticazione: schermata di login vera (`eseguiLogin`, Supabase `auth/v1/token` + refresh token). Fino al 31 lug 2026 questa riga diceva «nessuna (app personale)»: era rimasta indietro.
-- Storage locale: localStorage come cache, Supabase come database principale
+- Storage locale: dal 20 dic 2026 (P71) il db sta in **IndexedDB**, non più in localStorage (limite ~5 MB su Safari, superato a fine 2026); localStorage tiene solo chiavi piccole. Supabase resta il database principale. Dettaglio nel Contesto.
 
 ## Struttura dati
 La struttura di `db` (pazienti, ricette, piani, eventi, entrate, concetti, disponibilita) e di `ALIMENTI` è documentata e mantenuta aggiornata nella sezione STRUTTURA DATI del Contesto (`NutriGest_Contesto_v18.txt`) — non duplicata qui per evitare che questa copia diventi disallineata da quella (già successo: questa versione non includeva più `piani[]`).
@@ -296,6 +296,8 @@ La struttura di `db` (pazienti, ricette, piani, eventi, entrate, concetti, dispo
 27. **Un esito giusto per il motivo sbagliato passa il collaudo lo stesso.** (12 ago 2026, collaudo di P157.) Cancellato un referto e premuto «Riscarica tutto dal cloud» senza sincronizzare, ne restavano 23: giusto — ma **due meccanismi diversi danno lo stesso 23** (la cancellazione già arrivata al server, oppure la scheda *saltata* perché ancora sporca), e a schermo sono indistinguibili; nel secondo caso il collaudo avrebbe promosso una funzione mai eseguita. Deciso con una query aggregata sul database. **La domanda non è «il numero è quello che mi aspettavo?» ma «quali strade portano a questo numero, e quale ha agito?»** — regola 16 spostata dal codice al collaudo. *Corollario:* un'operazione che può SALTARE delle righe deve dirlo sempre, non solo quando ne salta.
 
 28. **Un'azione il cui effetto avviene fuori dal campo visivo è indistinguibile da un'azione che non è avvenuta** — e chi la usa la dichiara rotta, con ragione. (12 ago 2026, P159: «Vai al giorno» cambiava il giorno e ridisegnava il piano, ma il pannello si apre da un badge che sta *sopra* il piano, quindi il cambiamento accadeva sotto la piega.) **Un comando che dichiara un movimento deve muovere anche lo sguardo** (`scrollIntoView`) **e dire dove ti ha portato**: lo scorrimento muto lascia lo stesso dubbio. *Corollario per la diagnosi:* «il codice è corretto» e «il difetto non esiste» sono affermazioni diverse — qui la prima era vera e la seconda falsa.
+
+29. **Un salvataggio che può fallire non deve poter fermare l'invio al server — e quando fallisce deve vedersi.** (20 dic 2026, P71.) `saveLocal()` scriveva in localStorage senza `try`: oltre i ~5 MB di Safari `setItem` lanciava `QuotaExceededError`, il chiamante si fermava **prima** del push, e un paziente nuovo è rimasto solo nella pagina aperta finché il Mac non è stato chiuso. Nessun messaggio a video: sembrava salvato. **In pratica:** (a) una scrittura locale è una cache, non deve mai interrompere la strada verso il server; (b) un errore di salvataggio si mostra con un avviso che resta finché il problema non sparisce, non con un `console.error`; (c) i limiti dei browser si misurano su **Safari**, il più stretto, non su Chrome.
 
 ## Flusso di lavoro preferito
 1. Modifica `index.html`
