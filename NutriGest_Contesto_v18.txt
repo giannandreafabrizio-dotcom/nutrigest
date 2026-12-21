@@ -404,7 +404,11 @@ STACK SINTETICO:
       window._ngStorage {modo, precaricato, byte, ultimoOk, ultimoErrore, scritturaInCorso}.
       Copie di sicurezza in IndexedDB: ng_db_copia_migrazione, ng_db_residuo_localstorage.
   LocalStorage chiavi rimaste (piccole): ng_cfg (config), sessione, lastSync, pazIndexP74,
-      p69Baseline, p157Impronte e altre minori
+      p69Baseline, p157Impronte, ng_piani_non_inviati e altre minori
+  Piani non ancora sul server (P113, dal 21 dic 2026): ng_piani_non_inviati = id dei piani
+      salvati qui e non confermati. Scritto da pushPianoSupabase PRIMA dell'invio, svuotato
+      alla conferma; pullPianiSupabase tiene la versione locale di quei piani;
+      _pianiRiprovaInvio() li rimanda da pushToSheets e dall'avvio (syncNow).
 
 DATI PRINCIPALI: db = {pazienti, ricette, eventi, entrate, piani, concetti, disponibilita}
   Dettaglio campi paziente p.* → sezione STRUTTURA DATI.
@@ -500,7 +504,12 @@ Supabase: https://zrhmspylnlklppvhgplp.supabase.co
      su tutte e 15 le espressioni (7 policy FOR ALL con USING+WITH CHECK,
      più ai_usage_select_own col solo USING). supaHeaders() invia
      l'access_token utente nel Bearer, con rinnovo automatico ogni 30 min
-     + proattivo (buffer 2 min) via assicuraTokenValido(). Costante APP_URL
+     + proattivo (buffer 2 min) via assicuraTokenValido(). Il rinnovo vero e' uno solo
+     alla volta: rinnovaSessioneConRefreshToken (P113, refresh_token monouso). Senza rete o
+     con server 5xx restituisce {erroreRete:true} e verificaSessioneEAvvia NON cancella il
+     «resta connesso» (lo cancella solo un rifiuto del server). Ogni funzione che scrive su
+     Supabase chiama assicuraTokenValido() prima (o sta in SENZA_CONTROLLO_MOTIVATO del test
+     s2-sessione-scaduta, col motivo); pushToSheets lo chiama in testa. Costante APP_URL
      hardcoded per redirect email.
   ✅ CHIAVE PRIMARIA (id, user_id) SU TUTTE LE TABELLE UTENTE (11 ago 2026 — P151).
      pazienti ce l'aveva dal 1 lug 2026 (P30, per i meta-record); ricette, piani,

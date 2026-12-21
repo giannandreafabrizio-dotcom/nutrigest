@@ -10,6 +10,49 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+21 DICEMBRE 2026 (pomeriggio) — P113: UN SOLO RINNOVO DEL PASS, NESSUNA SCRITTURA COL PASS
+SCADUTO, UN PIANO RIFIUTATO DAL SERVER NON SPARISCE PIU', SENZA RETE NON SI PERDE IL «RESTA
+CONNESSO». Baseline `4aef656`. Collaudo su Safari da fare.
+
+**Da dove nasce.** Domanda di Fabrizio: «se resto collegato 6 ore cosa succede?». Il pass dura ~1 ora,
+il timer lo controlla ogni 30 minuti: fra un controllo e l'altro (o dopo una pausa del Mac) puo'
+restare scaduto. I pazienti passavano gia' da `_garantiscoSessionePerSync`; piani, ricette, eventi ed
+entrate no — compatibile col 401/42501 sui piani del 15 dic.
+**Il difetto piu' grave, trovato leggendo il codice e poi riprodotto da un test:** un piano rifiutato
+dal server restava solo in `db.piani`, e `pullPianiSupabase` sostituisce `db.piani` con le righe del
+server. Alla sincronizzazione o alla riapertura successiva **il piano spariva**, dopo un avviso di 4
+secondi. Nessun caso reale accertato: e' il motivo per cui questa parte e' stata fatta per prima.
+**Rimedio.**
+- `rinnovaSessioneConRefreshToken` fa un rinnovo alla volta (`_rinnovoInCorso`): chi arriva durante
+  ne aspetta l'esito; chi arriva subito dopo col buono appena speso riceve lo stesso esito
+  (`_rinnovoUltimo`, 2 minuti) invece di spendere un buono bruciato.
+- `assicuraTokenValido()` prima di scrivere in `pushPianoSupabase`, `delPianoSupabase`,
+  `delPianiPazienteSupabase`, `pushRicetteSupabase`, `pushEventiSupabase`, `pushEntrateSupabase`.
+- Piani in attesa: `pushPianoSupabase` segna l'id in `ng_piani_non_inviati` (localStorage) PRIMA di
+  scrivere e lo toglie solo alla conferma; `pullPianiSupabase` tiene la versione locale dei piani in
+  attesa; `_pianiRiprovaInvio` li rimanda a ogni `pushToSheets` e all'avvio.
+- Senza rete o col server in errore (5xx) il rinnovo restituisce `{erroreRete:true}`:
+  `verificaSessioneEAvvia` NON cancella piu' il «resta connesso» (prima un'apertura offline
+  chiedeva di nuovo la password) e avvisa di ricaricare quando torna la rete. Solo un rifiuto vero
+  del buono lo cancella. Un errore di rete non viene ricordato da `_rinnovoUltimo`.
+- Censimento delle 28 scritture verso Supabase: il controllo del pass e' stato aggiunto anche a
+  `_collectionsUpsert`, ai `del*` di ricette/pazienti/entrate/eventi/template, a
+  `pushEntrataSupabase`, `pushEventoSupabase`, `pushCachePianoSupabase`, `pushTemplateSupabase`,
+  `_materialeUpload` e, dove confluiscono le strade (regola 26), all'inizio di `pushToSheets`:
+  `save()` senza id ci arrivava senza alcun controllo.
+**Limite dichiarato.** Se lo stesso piano viene modificato su un altro dispositivo mentre qui e' in
+attesa, il nuovo invio vince (stessa famiglia di P158).
+**Verifica.** Nuovo `test-suite/test/s2-sessione-scaduta.test.js` (14 test con un finto server dal
+buono monouso), scritto PRIMA del rimedio: 7 rossi su 8 sul codice di partenza, ora 14/14. Fra
+questi una GUARDIA MECCANICA: ogni funzione che scrive su Supabase deve controllare il pass o stare
+in `SENZA_CONTROLLO_MOTIVATO` col motivo; controprova fatta togliendo un controllo (rosso).
+Suite 797/797, `node --check`, INDEX.md rigenerato.
+Prima di iniziare la suite esistente era 783/783 (il rosso del 20 dic su `RIALLINEA` non si
+riproduce: causa non indagata, probabilmente legata alla data).
+**Non fatto, di proposito:** i quattro punti di rinnovo restano funzioni distinte (con buffer diversi,
+60 s per l'AI e 120 s altrove): il rischio era la gara sul buono, e quella e' chiusa nel punto unico
+in cui tutti confluiscono. Unificarli anche nella forma e' pulizia, non sicurezza.
+
 21 DICEMBRE 2026 — P71 COLLAUDATA SU MAC E IPHONE, VOCE CHIUSA. Baseline `f55a6ad`, nessuna riga di
 codice toccata.
 

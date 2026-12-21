@@ -4712,6 +4712,7 @@ async function _pazFetchMeta(){
 // Rollback estremo: git revert del commit 1d (riattiva la doppia via).
 async function _collectionsUpsert(key, data){
   try{
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const payload={key, data, updated_at:new Date().toISOString()};
     const r=await fetch(SUPA_URL+'/rest/v1/collections',{
       method:'POST',
@@ -4872,6 +4873,7 @@ async function pushRicetteSupabase(){
   console.log('[RICETTE] push — totale:', ricette.length, '— custom (da salvare):', ricetteDaInviare.length);
   if(ricetteDaInviare.length === 0){ console.log('[RICETTE] nessuna ricetta custom da salvare'); return true; }
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const payload = ricetteDaInviare.map(r => ({id: r.id, data: r, updated_at: new Date().toISOString()}));
     const resp = await fetch(SUPA_URL+'/rest/v1/ricette', {
       method: 'POST',
@@ -4963,6 +4965,7 @@ async function pullRicetteSupabase(){
 
 async function delRicetteSupabase(id){
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp = await fetch(SUPA_URL+'/rest/v1/ricette?id=eq.'+id, {method:'DELETE', headers: supaHeaders()});
     if(!resp.ok){ console.error('[RICETTE] delete ERRORE — status:', resp.status); return false; }
     console.log('[RICETTE] delete OK — id:', id);
@@ -4975,6 +4978,7 @@ async function delRicetteSupabase(id){
 
 async function delPazienteSupabase(id){
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp = await fetch(SUPA_URL+'/rest/v1/pazienti?id=eq.'+id, {method:'DELETE', headers: supaHeaders()});
     if(!resp.ok){ console.error('[PAZIENTI] delete ERRORE — status:', resp.status); return false; }
     if(typeof _p69DropBaseline==='function') _p69DropBaseline(id); // P69 — niente baseline stale per record eliminato
@@ -4996,6 +5000,9 @@ async function pushToSheets(){
   // chiamanti apposta: `syncNow`, `sincronizzaTutto` e `save()` senza id
   // sono coperti tutti e tre da questa riga sola.
   await _idratazioneAttendi();
+  // P113 — il pass si controlla QUI, dove confluiscono syncNow, sincronizzaTutto
+  // e save() senza id (quest'ultima prima non lo controllava). Regola 26.
+  await assicuraTokenValido();
   window._syncInFlight = true; // P-SYNC-GUARD: push in corso
   const _tutti=(db.pazienti||[]).filter(function(p){ return p && p.id; });
   console.log('[Supabase] push iniziato — pazienti in locale:', _tutti.length);
@@ -5063,6 +5070,7 @@ async function pushToSheets(){
     await pushEntrateSupabase();
     await pushEventiSupabase();
     await pushConcetiSupabase();
+    await _pianiRiprovaInvio(); // P113 — piani rimasti in attesa
     localStorage.setItem('lastSync',Date.now());
     // P157 — NIENTE `_dirtyIds.clear()`. Prima si svuotava il set in
     // blocco «perché il push completo ha coperto ogni riga»: da oggi non
@@ -5191,6 +5199,7 @@ async function syncNow(opt){
   if(_avvio && !(window._dirtyIds && window._dirtyIds.size)){
     await _idratazioneAttendi(); // la lista deve comunque arrivare completa
     console.log('[P157] avvio — nessuna modifica locale in attesa: nessun push');
+    if(_pianiNonInviati().length) await _pianiRiprovaInvio(); // P113 — solo i piani mai arrivati
   } else {
     await pushToSheets();
   }
@@ -5674,9 +5683,51 @@ function _p69RisolviSovrascrivi(ids){
 
 // ── PIANI SU SUPABASE — tabella dedicata ─────────────────────────────────────
 
+// P113 (21 dic 2026) — PIANI NON ANCORA SUL SERVER. Un piano si segna "da
+// inviare" PRIMA della scrittura e si toglie solo alla conferma del server: se
+// la pagina si chiude a meta' o il server rifiuta (pass scaduto, rete), resta
+// segnato. pullPianiSupabase non butta mai un piano segnato, e
+// _pianiRiprovaInvio lo rimanda a ogni sincronizzazione. Prima, un piano
+// rifiutato spariva dal dispositivo alla prima sincronizzazione o riapertura.
+// LIMITE DICHIARATO: se lo stesso piano viene modificato su un altro
+// dispositivo mentre qui e' in attesa, il nuovo invio vince (vedi P158).
+const _PIANI_NON_INVIATI_KEY = 'ng_piani_non_inviati';
+function _pianiNonInviati(){
+  try{ const a = JSON.parse(localStorage.getItem(_PIANI_NON_INVIATI_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function _pianiNonInviatiScrivi(ids){
+  try{ if(ids.length) localStorage.setItem(_PIANI_NON_INVIATI_KEY, JSON.stringify(ids)); else localStorage.removeItem(_PIANI_NON_INVIATI_KEY); }catch(e){}
+}
+function _pianoSegnaNonInviato(id){
+  if(!id) return;
+  const a = _pianiNonInviati();
+  if(a.indexOf(id) < 0){ a.push(id); _pianiNonInviatiScrivi(a); }
+}
+function _pianoSegnaInviato(id){
+  const a = _pianiNonInviati(), b = a.filter(function(x){ return x !== id; });
+  if(b.length !== a.length) _pianiNonInviatiScrivi(b);
+}
+async function _pianiRiprovaInvio(){
+  const ids = _pianiNonInviati();
+  if(!ids.length) return 0;
+  let ok = 0;
+  for(const id of ids){
+    const p = (db.piani || []).find(function(x){ return x && x.id === id; });
+    if(!p){ _pianoSegnaInviato(id); continue; } // eliminato qui: niente da mandare
+    if(await pushPianoSupabase(p)) ok++;
+  }
+  const resto = _pianiNonInviati().length;
+  if(ok) notif('✅ ' + ok + ' piano/i rimasto/i in attesa ora salvato/i sul server', 3500);
+  if(resto) notif('⚠️ ' + resto + ' piano/i ancora solo su questo dispositivo — premi Sincronizza più tardi', 5000);
+  return ok;
+}
+
 async function pushPianoSupabase(piano){
   // Salva un singolo piano sulla tabella dedicata
+  _pianoSegnaNonInviato(piano && piano.id); // P113 — prima di scrivere, non dopo
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const payload = {id: piano.id, pazienteId: piano.pazienteId, data: piano, updated_at: new Date().toISOString()};
     const resp = await fetch(SUPA_URL+'/rest/v1/piani', {
       method: 'POST',
@@ -5688,6 +5739,7 @@ async function pushPianoSupabase(piano){
       console.error('[PIANI] push ERRORE — status:', resp.status, '— body:', bodyText);
       return false;
     }
+    _pianoSegnaInviato(piano.id); // P113 — confermato dal server
     console.log('[PIANI] push OK — piano id:', piano.id, 'paziente:', piano.pazienteId);
     return true;
   } catch(e) {
@@ -5703,7 +5755,20 @@ async function pullPianiSupabase(){
     if(!resp.ok){ console.error('[PIANI] pull ERRORE — status:', resp.status); return false; }
     const rows = await resp.json();
     console.log('[PIANI] pull — righe ricevute:', rows.length);
-    db.piani = (rows||[]).map(row => row.data).filter(function(d){ return d && !d._isCache && !d._isTemplate && d.pianoJSON; });
+    const remoti = (rows||[]).map(row => row.data).filter(function(d){ return d && !d._isCache && !d._isTemplate && d.pianoJSON; });
+    // P113 — un piano salvato qui e mai arrivato sul server NON si sostituisce:
+    // si tiene la versione locale (nuovo → in testa, modificato → al suo posto).
+    const attesa = _pianiNonInviati();
+    if(attesa.length){
+      attesa.forEach(function(id){
+        const loc = (db.piani || []).find(function(p){ return p && p.id === id; });
+        if(!loc){ _pianoSegnaInviato(id); return; }
+        const i = remoti.findIndex(function(p){ return p && p.id === id; });
+        if(i >= 0) remoti[i] = loc; else remoti.unshift(loc);
+      });
+      console.warn('[P113] pull piani — tenuti dal dispositivo', _pianiNonInviati().length, 'piani non ancora sul server');
+    }
+    db.piani = remoti;
     console.log('[PIANI] pull OK — piani caricati:', db.piani.length);
     return true;
   } catch(e) {
@@ -5714,6 +5779,7 @@ async function pullPianiSupabase(){
 
 async function delPianoSupabase(pianoId){
   try {
+    await assicuraTokenValido(); // P113
     const resp = await fetch(SUPA_URL+'/rest/v1/piani?id=eq.'+pianoId, {method:'DELETE', headers: supaHeaders()});
     if(!resp.ok){ console.error('[PIANI] delete ERRORE — status:', resp.status); return false; }
     console.log('[PIANI] delete OK — id:', pianoId);
@@ -5730,6 +5796,7 @@ async function delPianoSupabase(pianoId){
 // pazienteId='__TEMPLATE__' e non vengono toccati).
 async function delPianiPazienteSupabase(pazId){
   try {
+    await assicuraTokenValido(); // P113
     const resp = await fetch(SUPA_URL+'/rest/v1/piani?pazienteId=eq.'+encodeURIComponent(pazId), {method:'DELETE', headers: supaHeaders()});
     if(!resp.ok){ console.error('[PIANI] delete-by-paz ERRORE — status:', resp.status); return false; }
     console.log('[PIANI] delete-by-paz OK — paziente:', pazId);
@@ -5743,6 +5810,7 @@ async function delPianiPazienteSupabase(pazId){
 async function pushCachePianoSupabase(pazienteId, pianoEspanso){
   // Cache piano AI — usa tabella piani con id speciale
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const key = _pianoCacheKey(pazienteId);
     if(!key) return;
     const payload = {id: key, pazienteId: pazienteId, data: {piano: pianoEspanso, pazienteId, createdAt: new Date().toISOString(), _isCache: true}, updated_at: new Date().toISOString()};
@@ -5784,6 +5852,7 @@ async function pushEntrateSupabase(){
   if(entrate.length === 0){ console.log('[ENTRATE] nessuna entrata da salvare'); return true; }
   console.log('[ENTRATE] push —', entrate.length, 'entrate');
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const payload = entrate.map(e => ({id: e.id, data: e, updated_at: new Date().toISOString()}));
     const resp = await fetch(SUPA_URL+'/rest/v1/entrate', {
       method: 'POST',
@@ -5819,6 +5888,7 @@ async function pullEntrateSupabase(){
 
 async function delEntrataSupabase(id){
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp = await fetch(SUPA_URL+'/rest/v1/entrate?id=eq.'+id, {method:'DELETE', headers: supaHeaders()});
     if(!resp.ok){ console.error('[ENTRATE] delete ERRORE — status:', resp.status); return false; }
     return true;
@@ -5827,6 +5897,7 @@ async function delEntrataSupabase(id){
 
 async function pushEntrataSupabase(entrata){
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp = await fetch(SUPA_URL+'/rest/v1/entrate', {
       method:'POST', headers:{...supaHeaders(),'Prefer':'resolution=merge-duplicates'},
       body: JSON.stringify({id:entrata.id, data:entrata, updated_at:new Date().toISOString()})
@@ -5838,6 +5909,7 @@ async function pushEntrataSupabase(entrata){
 
 async function pushEventoSupabase(evento){
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp = await fetch(SUPA_URL+'/rest/v1/eventi', {
       method:'POST', headers:{...supaHeaders(),'Prefer':'resolution=merge-duplicates'},
       body: JSON.stringify({id:evento.id, data:evento, updated_at:new Date().toISOString()})
@@ -5854,6 +5926,7 @@ async function pushEventiSupabase(){
   if(eventi.length === 0){ console.log('[EVENTI] nessun evento da salvare'); return true; }
   console.log('[EVENTI] push —', eventi.length, 'eventi');
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const payload = eventi.map(e => ({id: e.id, data: e, updated_at: new Date().toISOString()}));
     const resp = await fetch(SUPA_URL+'/rest/v1/eventi', {
       method: 'POST',
@@ -5895,6 +5968,7 @@ async function pullEventiSupabase(){
 
 async function delEventoSupabase(id){
   try {
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp = await fetch(SUPA_URL+'/rest/v1/eventi?id=eq.'+id, {method:'DELETE', headers: supaHeaders()});
     if(!resp.ok){ console.error('[EVENTI] delete ERRORE — status:', resp.status); return false; }
     return true;
@@ -11203,6 +11277,7 @@ async function _materialeUpload(doc, p, bucket){
   try{ blob=doc.output('blob'); }catch(e){ return {err:'PDF non generato'}; }
   const rnd=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,18);
   const path=encodeURIComponent(p.id||'paz')+'/'+today()+'-'+rnd+'.pdf'; // P141
+  try{ await assicuraTokenValido(); }catch(e){} // P113 — mai caricare col pass scaduto
   let h, autenticato=false;
   try{
     h=Object.assign({}, supaHeaders());
@@ -20882,6 +20957,7 @@ function _montaPianoCorrente(pianoAI, pazId){
 
 async function pushTemplateSupabase(tpl){
   try{
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const payload={id:tpl.id, pazienteId:'__TEMPLATE__', data:tpl, updated_at:new Date().toISOString()};
     const resp=await fetch(SUPA_URL+'/rest/v1/piani',{method:'POST',headers:{...supaHeaders(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify(payload)});
     if(!resp.ok && resp.status!==200 && resp.status!==201){console.error('[TEMPLATE] push ERRORE — status:',resp.status, await resp.text());return false;}
@@ -20903,6 +20979,7 @@ async function pullTemplateSupabase(){
 
 async function delTemplateSupabase(id){
   try{
+    await assicuraTokenValido(); // P113 — mai scrivere col pass scaduto
     const resp=await fetch(SUPA_URL+'/rest/v1/piani?id=eq.'+id,{method:'DELETE',headers:supaHeaders()});
     if(!resp.ok){console.error('[TEMPLATE] del ERRORE — status:',resp.status);return false;}
     return true;
@@ -32064,7 +32141,24 @@ function cancellaCredenzialiPersistenti() {
 }
 
 // Rinnova sessione silenziosamente con il refresh_token
+// P113 (21 dic 2026) — UN SOLO RINNOVO ALLA VOLTA. Il refresh_token e' monouso:
+// due rinnovi in contemporanea (timer, sync, AI, salvataggio piano) usavano lo
+// stesso buono e uno dei due falliva. Chi arriva mentre un rinnovo e' in corso
+// ne aspetta l'esito; chi arriva subito dopo con il buono appena speso riceve
+// lo stesso esito invece di spendere un buono gia' bruciato (che il server
+// rifiuterebbe, e all'avvio farebbe cancellare il «resta connesso»).
+var _rinnovoInCorso = null, _rinnovoUltimo = null;
 async function rinnovaSessioneConRefreshToken(refresh_token) {
+  if (_rinnovoInCorso) return _rinnovoInCorso;
+  if (_rinnovoUltimo && _rinnovoUltimo.rt === refresh_token && Date.now() - _rinnovoUltimo.t < 120000) return _rinnovoUltimo.esito;
+  _rinnovoInCorso = _rinnovaSessioneUnaVolta(refresh_token);
+  try {
+    const esito = await _rinnovoInCorso;
+    if (esito && esito.access_token) _rinnovoUltimo = { rt: refresh_token, esito: esito, t: Date.now() }; // mai ricordare un errore di rete
+    return esito;
+  } finally { _rinnovoInCorso = null; }
+}
+async function _rinnovaSessioneUnaVolta(refresh_token) {
   try {
     const r = await fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', {
       method: 'POST',
@@ -32075,10 +32169,15 @@ async function rinnovaSessioneConRefreshToken(refresh_token) {
       },
       body: JSON.stringify({ refresh_token })
     });
-    const data = await r.json();
-    if (!r.ok || !data.access_token) return null;
+    // P113 — server irraggiungibile o in errore (5xx) NON e' un rifiuto del buono:
+    // si restituisce {erroreRete:true} (senza access_token, quindi per chi chiama
+    // e' comunque un rinnovo non riuscito) e il «resta connesso» non si cancella.
+    if (r.status >= 500) return { erroreRete: true };
+    let data = null;
+    try { data = await r.json(); } catch(e) { return { erroreRete: true }; }
+    if (!r.ok || !data || !data.access_token) return null;
     return data;
-  } catch(e) { return null; }
+  } catch(e) { return { erroreRete: true }; }
 }
 
 function getSessioneSalvata() {
@@ -32204,8 +32303,13 @@ async function verificaSessioneEAvvia() {
       salvaCredenzialiPersistenti(creds.email, nuovaSess.refresh_token);
       mostraApp();
       return true;
+    } else if (nuovaSess && nuovaSess.erroreRete) {
+      // P113 — niente rete o server in errore: il buono non e' stato rifiutato.
+      // Si tiene il «resta connesso»: quando torna la rete basta ricaricare.
+      console.warn('[AUTH] avvio senza rete: «resta connesso» conservato');
+      try { notif('📡 Nessuna connessione col server: quando torna la rete ricarica la pagina, non serve la password', 8000); } catch(e) {}
     } else {
-      // Refresh_token scaduto o invalido — pulisci tutto e mostra login
+      // Refresh_token scaduto o invalido (rifiutato dal server) — pulisci tutto e mostra login
       cancellaCredenzialiPersistenti();
     }
   }
@@ -32724,7 +32828,7 @@ document.getElementById('p2-save').onclick = async function() {
     console.log('[PIANI] piano '+(esistente?'aggiornato':'creato')+' — id:', pianoObj.id);
     if (typeof renderStoricoPiani === 'function' && document.getElementById('storico-piani-list')) renderStoricoPiani();
   } else {
-    notif('⚠️ Piano salvato solo in locale — sync fallito!', 4000);
+    notif('⚠️ Il server non ha accettato il piano: resta su questo dispositivo e lo rimando alla prossima sincronizzazione. Non cancellarlo.', 6000);
     console.error('[PIANI] push Supabase fallito per piano:', pianoObj.id);
   }
 };
