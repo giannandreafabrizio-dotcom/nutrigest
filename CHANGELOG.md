@@ -10,6 +10,29 @@
 STORICO SESSIONI E COMMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+21 DICEMBRE 2026 (sera) — P160: LA DASHBOARD RIGIRAVA LO STORICO INBODY. Baseline `80b6b1d`.
+
+**Da dove nasce.** Il collaudo di P113 lasciava un punto «non chiarito»: schede riscritte senza che
+nessuno le avesse toccate. In sola lettura sul database erano **tutte e sole le 57 schede con 2+
+referti InBody**, con gli InBody salvati in ordine decrescente. Nella console di Safari ogni
+«Sincronizza» diceva `idratati 57` e poi `da scrivere: 57`.
+**La causa.** `renderScadenzeAlert`, per decidere «InBody da fare», faceva `misure.sort(...)` sull'array
+vero del paziente, dal più recente al più vecchio. Così l'ultima posizione, che per P120 è la misura
+attuale, diventava il referto più vecchio a ogni ridisegno della dashboard. L'impronta P157 vedeva le
+57 schede cambiate e il push le riscriveva. Il codice era morto fino al 30 luglio 2026 (il `return` su
+`#dash-agenda`): **il difetto è vivo da quel giorno**, e a schermo non si vedeva perché le tabelle dei
+referti ordinano una copia.
+**Dati.** Nessun referto perso: verificati nomi, presenza degli InBody e analisi identiche alla copia
+`analisi_sangue` su tutte e 57. Cambia solo l'ordine, che si ripara da solo al caricamento.
+**Rimedio.** `[...misure].sort(...)`. Test nuovo `s2-inbody-ordine-intatto` con **guardia meccanica**:
+nessun `.sort`/`.reverse` in place su `p.inbody`, nemmeno tramite una variabile che lo punta, fuori da
+`_ibOrdinaPerData`. Controprova fatta (riga vecchia → rosso). Suite 800, 799 verdi; il rosso
+`RIALLINEA` esiste identico sul file originale e dipende dall'ora a cui gira.
+**Lezione (regola 10, aggiunta).** L'invariante si garantisce nel punto di scrittura, ma un `sort()`
+in JavaScript **è** una scrittura: ordina l'array che riceve. Un lettore che «ordina per guardare»
+riscrive il dato di tutti gli altri. Per questo la guardia è meccanica e non affidata alla penna.
+**Aperto (tappa 2 di P160):** quali calcoli salvati dal 30 luglio possono aver usato un InBody vecchio.
+
 21 DICEMBRE 2026 (pomeriggio) — P113: UN SOLO RINNOVO DEL PASS, NESSUNA SCRITTURA COL PASS
 SCADUTO, UN PIANO RIFIUTATO DAL SERVER NON SPARISCE PIU', SENZA RETE NON SI PERDE IL «RESTA
 CONNESSO». Baseline `4aef656`, pubblicata in `57f5375`, collaudata su Safari/Mac lo stesso giorno.

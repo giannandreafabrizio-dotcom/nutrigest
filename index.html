@@ -31802,9 +31802,15 @@ function renderScadenzeAlert() {
     }
 
     // 3. INBODY DA FARE — ultima misurazione >60gg (o nessuna)
+    // P160 (21 dic 2026) — si ordina una COPIA. Fino a oggi qui c'era
+    // `misure.sort(...)`, che rigirava l'array VERO del paziente dal più recente
+    // al più vecchio: l'ultima posizione (= "la misura attuale" per ~25 lettori,
+    // invariante P120) diventava il referto più VECCHIO a ogni ridisegno della
+    // dashboard, e le 57 schede con 2+ referti risultavano "cambiate" e venivano
+    // riscritte sul server a ogni sincronizzazione. Test: s2-inbody-ordine-intatto.
     const misure = (p.misurazioni || p.inbody || []);
     const ultimaMis = misure.length
-      ? misure.sort((a,b) => b.data > a.data ? 1 : -1)[0].data
+      ? [...misure].sort((a,b) => b.data > a.data ? 1 : -1)[0].data
       : null;
     const ggInBody = giorniDa(ultimaMis);
     const keyInBody = `inbody_${p.id}`;

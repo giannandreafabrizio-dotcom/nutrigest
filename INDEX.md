@@ -1162,71 +1162,71 @@ Righe 31600-31600
 ---
 
 ### DASHBOARD — home, scadenze/alert controlli in ritardo
-Righe 31712-32037
+Righe 31712-32043
 
 - `31712` — renderScadenzeAlert
-- `31972` — _scadGestiti  (P144)
-- `31982` — _scadPota  (P144)
-- `31997` — _scadMigraDaLocalStorage  (P144)
-- `32020` — segnaGestito
-- `32037` — archiviaPaz
+- `31978` — _scadGestiti  (P144)
+- `31988` — _scadPota  (P144)
+- `32003` — _scadMigraDaLocalStorage  (P144)
+- `32026` — segnaGestito
+- `32043` — archiviaPaz
 
 ---
 
 ### PAZIENTI — archiviazione/ripristino/eliminazione
-Righe 32046-32121
+Righe 32052-32127
 
-- `32046` — ripristinaPaz
-- `32054` — eliminaPaz
-- `32099` — getDove
-- `32103` — setDove
-- `32121` — salvaCredenzialiPersistenti
+- `32052` — ripristinaPaz
+- `32060` — eliminaPaz
+- `32105` — getDove
+- `32109` — setDove
+- `32127` — salvaCredenzialiPersistenti
 
 ---
 
 ### AUTENTICAZIONE — login/signup/recovery, refresh token, sessione Supabase
-Righe 32126-32604
+Righe 32132-32610
 
-- `32126` — getCredenzialiPersistenti
-- `32139` — cancellaCredenzialiPersistenti
-- `32151` — rinnovaSessioneConRefreshToken
-- `32183` — getSessioneSalvata
-- `32202` — salvaSessione
-- `32212` — cancellaSessione
-- `32216` — eseguiLogin
-- `32263` — eseguiLogout
-- `32285` — mostraApp
-- `32290` — verificaSessioneEAvvia
-- `32323` — assicuraTokenValido
-- `32352` — _garantiscoSessionePerSync
-- `32364` — avviaRinnovoTokenPeriodico
-- `32368` — fermaRinnovoTokenPeriodico
-- `32377` — _authReset
-- `32382` — _authMostra
-- `32385` — mostraLogin
-- `32386` — mostraRegistrazione
-- `32387` — mostraRecupero
-- `32388` — mostraNuovaPassword
-- `32391` — eseguiRegistrazione
-- `32429` — eseguiRecuperoPassword
-- `32458` — eseguiNuovaPassword
-- `32492` — _parseHashParams
-- `32499` — _pulisciHash
-- `32503` — gestisciRitornoAuth
-- `32604` — renderPianoBox
+- `32132` — getCredenzialiPersistenti
+- `32145` — cancellaCredenzialiPersistenti
+- `32157` — rinnovaSessioneConRefreshToken
+- `32189` — getSessioneSalvata
+- `32208` — salvaSessione
+- `32218` — cancellaSessione
+- `32222` — eseguiLogin
+- `32269` — eseguiLogout
+- `32291` — mostraApp
+- `32296` — verificaSessioneEAvvia
+- `32329` — assicuraTokenValido
+- `32358` — _garantiscoSessionePerSync
+- `32370` — avviaRinnovoTokenPeriodico
+- `32374` — fermaRinnovoTokenPeriodico
+- `32383` — _authReset
+- `32388` — _authMostra
+- `32391` — mostraLogin
+- `32392` — mostraRegistrazione
+- `32393` — mostraRecupero
+- `32394` — mostraNuovaPassword
+- `32397` — eseguiRegistrazione
+- `32435` — eseguiRecuperoPassword
+- `32464` — eseguiNuovaPassword
+- `32498` — _parseHashParams
+- `32505` — _pulisciHash
+- `32509` — gestisciRitornoAuth
+- `32610` — renderPianoBox
 
 ---
 
 ### GENERATORE PIANI — rendering box piano, pannello scelta ricette, patch piano
-Righe 32676-32777
+Righe 32682-32783
 
-- `32676` — apriPannelloRicette
-- `32705` — chiudiPannelloRicette
-- `32713` — applicaRicettaPasto
-- `32749` — inizializzaP2
-- `32761` — deepClone
+- `32682` — apriPannelloRicette
+- `32711` — chiudiPannelloRicette
+- `32719` — applicaRicettaPasto
+- `32755` — inizializzaP2
+- `32767` — deepClone
 - `30143` — applicaPatch
-- `32777` — _aggiornaLabelSalvaPiano
+- `32783` — _aggiornaLabelSalvaPiano
 - `24992` — getHint
 - `24997` — validaInput
 - `25022` — attacca
